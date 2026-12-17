@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-09T06:21:51.728Z",
+  "activeMode": "topics",
+  "selectedTopicId": "clothes",
+  "statuses": {
+    "backpack": "known",
+    "bag": "known",
+    "belt": "known",
+    "blouse": "known",
+    "boot": "known",
+    "bracelet": "unfamiliar",
+    "button": "known",
+    "cap": "known",
+    "chain": "known",
+    "clothes": "known",
+    "clothing": "known",
+    "coat": "known",
+    "collar": "unfamiliar",
+    "cotton": "unfamiliar",
+    "dress": "known",
+    "earring": "known",
+    "fashion": "known",
+    "fasten": "known",
+    "fit (v)": "known",
+    "fold (v)": "known",
+    "get dressed": "known",
+    "glasses": "known",
+    "glove": "known",
+    "go (with/together) (phr v)": "known"
+  }
+}

@@ -1,0 +1,3893 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="haven">
+<title>PET B1 主題單字背誦與複習工作台</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&family=Noto+Sans+TC:wght@300;400;500;600;700&family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+
+  /* Page and surfaces */
+  --background: #f5f6f5;
+  --surface-container-low: #ffffff;
+  --surface-container: #e3ebe2;
+  --surface-container-high: #dbe2dd;
+
+  /* Ink */
+  --on-surface: #23272a;
+  --on-surface-variant: #5c6468;
+
+  /* Rules */
+  --outline: #c9d0cc;
+  --outline-variant: #dde2df;
+
+  /* Accents */
+  --primary: #3c5a6e;
+  --primary-hover: #2f4859;
+  --on-primary: #ffffff;
+  --primary-container: #e2e9ee;
+  --on-primary-container: #2a4152;
+  --secondary: #4f6b53;
+  --tertiary: #5f7c63;
+  --error: #a63d32;
+  --error-container: #f6e8e6;
+  --on-error: #ffffff;
+
+  /* Data series */
+  --data-1: #3c5a6e;
+  --data-2: #5f7c63;
+  --data-3: #a8694a;
+  --data-4: #8a7a68;
+  --data-context: #c3cac6;
+
+  /* Semantic */
+  --positive: #4f6b53;
+  --positive-container: #e3ebe2;
+  --warning: #a8694a;
+  --warning-container: #f5ece6;
+
+  /* Focus */
+  --focus: #3c5a6e;
+
+  /* Fonts */
+  --font-headline: 'Noto Sans TC', 'Outfit', sans-serif;
+  --font-body: 'Noto Sans TC', 'Hanken Grotesk', sans-serif;
+  --font-label: 'Noto Sans TC', 'Outfit', sans-serif;
+  --font-word: 'Outfit', 'Noto Sans TC', sans-serif;
+
+  /* Type scale (Focused Tool) */
+  --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --label-size: 0.75rem;
+
+  /* Shape */
+  --rounded: 0.375rem;
+  --rounded-lg: 0.5rem;
+  --rounded-full: 9999px;
+
+  /* Style effects */
+  --hairline: 1px solid var(--outline-variant);
+  --hairline-control: 1px solid var(--outline);
+  --elevation: none;
+
+  /* Spacing scale (4pt base) */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+button, input, select, textarea { font-family: inherit; }
+
+.page-grid {
+  display: grid;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  max-width: 1200px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.page-grid * { min-width: 0; }
+
+/* Focus ring */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Typography */
+.headline {
+  font-family: var(--font-headline);
+  font-size: var(--display-size);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.15;
+  color: var(--on-surface);
+  margin: 0;
+}
+.headline strong {
+  font-weight: 600;
+}
+.section-headline {
+  font-family: var(--font-headline);
+  font-size: var(--headline-size);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.25;
+  color: var(--on-surface);
+  margin: 0;
+}
+.section-headline strong {
+  font-weight: 600;
+}
+.label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--on-surface-variant);
+}
+.caption-sage {
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  font-weight: 500;
+  color: var(--secondary);
+  margin: var(--space-xs) 0 0 0;
+}
+
+/* Hairline panel */
+.panel {
+  background: var(--surface-container-low);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  box-shadow: var(--elevation);
+  padding: var(--space-md) var(--space-lg);
+}
+
+/* Header & Sync Bar */
+.app-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding-bottom: var(--space-lg);
+  border-bottom: var(--hairline);
+}
+.header-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-md);
+}
+.sync-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  background: var(--surface-container-low);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-sm) var(--space-md);
+}
+.sync-status-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+}
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded-full);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  background: var(--surface-container);
+  color: var(--secondary);
+}
+.status-badge.is-bound {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+.status-badge.is-error {
+  background: var(--error-container);
+  color: var(--error);
+}
+.sync-meta {
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+.sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  border-radius: var(--rounded);
+  font-family: var(--font-label);
+  font-size: var(--body-size);
+  font-weight: 500;
+  letter-spacing: 0;
+  cursor: pointer;
+  border: var(--hairline-control);
+  background: transparent;
+  color: var(--on-surface);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  background: var(--surface-container-high);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+.btn-subtle {
+  border-color: var(--outline-variant);
+  color: var(--on-surface-variant);
+  font-size: var(--label-size);
+  min-height: 36px;
+  padding: 0 var(--space-sm);
+}
+.btn-danger-outline {
+  border-color: var(--error);
+  color: var(--error);
+}
+.btn-danger-outline:hover:not(:disabled) {
+  background: var(--error-container);
+}
+
+/* KPI Strip (asymmetric grid) */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.kpi-card {
+  background: var(--surface-container-low);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md) var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+.kpi-card-clickable {
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.kpi-card-clickable:hover {
+  background: var(--surface-container-high);
+}
+.kpi-value {
+  font-family: var(--font-word);
+  font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--on-surface);
+}
+.kpi-value-primary { color: var(--primary); }
+.kpi-value-sage { color: var(--secondary); }
+.kpi-value-error { color: var(--error); }
+
+.progress-track {
+  width: 100%;
+  height: 6px;
+  background: var(--outline-variant);
+  border-radius: var(--rounded-full);
+  overflow: hidden;
+  display: flex;
+  margin-top: var(--space-xs);
+}
+.progress-fill-known {
+  height: 100%;
+  background: var(--data-2);
+  transition: width var(--dur-short) var(--ease-out);
+}
+.progress-fill-unfamiliar {
+  height: 100%;
+  background: var(--data-3);
+  transition: width var(--dur-short) var(--ease-out);
+}
+
+/* Mode Navigation */
+.mode-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  border-bottom: var(--hairline);
+  padding-bottom: var(--space-sm);
+}
+.mode-tabs {
+  display: flex;
+  gap: var(--space-md);
+}
+.mode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-xs);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-label);
+  font-size: var(--subhead-size);
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+  transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.mode-tab:hover {
+  color: var(--on-surface);
+}
+.mode-tab.is-active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--rounded-full);
+  font-size: var(--label-size);
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-container);
+  color: var(--secondary);
+}
+.tab-count.has-items {
+  background: var(--error-container);
+  color: var(--error);
+}
+
+/* Main Workspace Layout */
+.workspace-split {
+  display: grid;
+  grid-template-columns: minmax(240px, 290px) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+/* Topic Sidebar */
+.topic-sidebar {
+  background: var(--surface-container-low);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  overflow: hidden;
+}
+.topic-sidebar-header {
+  padding: var(--space-md);
+  border-bottom: var(--hairline);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.topic-list {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-xs);
+  max-height: 68vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.topic-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-sm);
+  border: none;
+  border-radius: var(--rounded);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.topic-btn:hover {
+  background: var(--surface-container-high);
+}
+.topic-btn.is-active {
+  background: var(--primary-container);
+}
+.topic-btn-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-sm);
+  width: 100%;
+}
+.topic-zh {
+  font-size: var(--body-size);
+  font-weight: 500;
+  color: var(--on-surface);
+}
+.topic-btn.is-active .topic-zh {
+  color: var(--on-primary-container);
+  font-weight: 600;
+}
+.topic-stat {
+  font-family: var(--font-word);
+  font-size: var(--label-size);
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface-variant);
+  flex-shrink: 0;
+}
+.topic-en {
+  font-family: var(--font-word);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+.topic-mini-bar {
+  width: 100%;
+  height: 3px;
+  background: var(--outline-variant);
+  border-radius: var(--rounded-full);
+  overflow: hidden;
+  display: flex;
+}
+
+/* Mobile topic select */
+.mobile-topic-picker {
+  display: none;
+}
+
+/* Word Area */
+.word-area {
+  background: var(--surface-container-low);
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+.area-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding-bottom: var(--space-md);
+  border-bottom: var(--hairline);
+}
+.area-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* Filter Toolbar (aligned bottom edges, visible labels above inputs) */
+.filter-toolbar {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.5fr) minmax(140px, 1fr) auto;
+  gap: var(--space-md);
+  align-items: end;
+}
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.field-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  color: var(--on-surface-variant);
+}
+.text-input, .select-input {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-container-low);
+  border: var(--hairline-control);
+  border-radius: var(--rounded);
+  font-size: var(--body-size);
+  color: var(--on-surface);
+  transition: border-color var(--dur-micro) var(--ease-out);
+}
+.select-input {
+  padding-right: var(--space-xl);
+}
+.text-input:focus, .select-input:focus {
+  border-color: var(--primary);
+}
+
+/* Word Rows (table-like hairline list, no nested panels) */
+.word-list {
+  display: flex;
+  flex-direction: column;
+}
+.word-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-md);
+  align-items: center;
+  padding: var(--space-sm) var(--space-sm);
+  border-bottom: var(--hairline);
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.word-row:first-child {
+  border-top: var(--hairline);
+}
+.word-row:hover {
+  background: var(--background);
+}
+.word-row.status-known {
+  background: var(--positive-container);
+}
+.word-row.status-unfamiliar {
+  background: var(--error-container);
+}
+.word-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.word-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.word-en {
+  font-family: var(--font-word);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+.speak-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--rounded-full);
+  border: var(--hairline);
+  background: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.speak-btn:hover {
+  background: var(--surface-container-high);
+  color: var(--primary);
+}
+.word-zh {
+  font-size: var(--body-size);
+  color: var(--on-surface-variant);
+}
+.word-zh.is-masked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.peek-btn {
+  min-height: 28px;
+  padding: 2px var(--space-sm);
+  border-radius: var(--rounded);
+  border: var(--hairline-control);
+  background: var(--surface-container-low);
+  color: var(--primary);
+  font-size: var(--label-size);
+  font-weight: 500;
+  cursor: pointer;
+}
+.word-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: 2px;
+}
+.topic-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px var(--space-sm);
+  border-radius: var(--rounded-full);
+  background: var(--surface-container);
+  color: var(--secondary);
+  font-size: var(--label-size);
+  font-weight: 500;
+}
+
+.word-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.mark-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  border-radius: var(--rounded);
+  border: var(--hairline-control);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  font-size: var(--label-size);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.mark-btn:hover {
+  background: var(--surface-container-high);
+}
+.mark-btn.is-known-active {
+  background: var(--secondary);
+  border-color: var(--secondary);
+  color: var(--on-primary);
+}
+.mark-btn.is-unfamiliar-active {
+  background: var(--error);
+  border-color: var(--error);
+  color: var(--on-error);
+}
+
+/* Flashcard Focus Mode (Review List) */
+.flashcard-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-lg) 0;
+}
+.flashcard-box {
+  width: 100%;
+  max-width: 560px;
+  min-height: 240px;
+  border: var(--hairline);
+  border-radius: var(--rounded-lg);
+  background: var(--background);
+  padding: var(--space-xl) var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-md);
+}
+.flashcard-word {
+  font-family: var(--font-word);
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  font-weight: 600;
+  color: var(--on-surface);
+}
+.flashcard-meaning {
+  font-size: var(--subhead-size);
+  color: var(--secondary);
+  font-weight: 500;
+}
+.flashcard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
+/* Empty & Inline Notices */
+.empty-state {
+  padding: var(--space-xl) var(--space-md);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+}
+.empty-title {
+  font-size: var(--subhead-size);
+  font-weight: 600;
+  color: var(--on-surface);
+  margin: 0;
+}
+.empty-desc {
+  max-width: 48ch;
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+.inline-notice {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded);
+  border: var(--hairline);
+  background: var(--warning-container);
+  color: var(--on-surface);
+  font-size: var(--label-size);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* Footer */
+.app-footer {
+  border-top: var(--hairline);
+  padding-top: var(--space-lg);
+  margin-top: var(--space-md);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  color: var(--on-surface-variant);
+  font-size: var(--label-size);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .workspace-split {
+    grid-template-columns: 1fr;
+  }
+  .topic-sidebar {
+    display: none;
+  }
+  .mobile-topic-picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .filter-toolbar {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-grid {
+    padding: var(--space-sm);
+    gap: var(--space-md);
+  }
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .word-area {
+    padding: var(--space-md);
+  }
+  .word-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-sm);
+  }
+  .word-controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="page-grid">
+  <header class="app-header">
+    <div class="header-top">
+      <div>
+        <h1 class="headline">PET B1 <strong>主題單字背誦</strong>與複習工作台</h1>
+        <p class="caption-sage">依據 Cambridge B1 Preliminary (2025) Appendix 2 主題字表建置 · 共 23 大主題</p>
+      </div>
+      <div>
+        <button type="button" id="btn-reset-all" class="btn btn-subtle" onclick="handleResetAll(this)">重設全部進度</button>
+      </div>
+    </div>
+
+    <div class="sync-bar" aria-live="polite">
+      <div class="sync-status-group">
+        <span id="browser-save-badge" class="status-badge">瀏覽器空間：自動存檔就緒</span>
+        <span id="file-bind-badge" class="status-badge">本機進度檔：未綁定</span>
+        <span id="sync-timestamp" class="sync-meta">每次變更單字狀態即自動儲存</span>
+      </div>
+      <div class="sync-actions">
+        <button type="button" id="btn-bind-existing" class="btn" onclick="bindExistingProgressFile()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          開啟並綁定進度檔
+        </button>
+        <button type="button" id="btn-create-file" class="btn btn-primary" onclick="createAndBindProgressFile()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+          建立新進度檔
+        </button>
+        <button type="button" id="btn-unbind-file" class="btn btn-subtle" onclick="unbindProgressFile()" style="display: none;">解除綁定</button>
+      </div>
+    </div>
+
+    <div id="fs-notice" class="inline-notice" style="display: none;"></div>
+  </header>
+
+  <section class="kpi-grid" aria-label="學習進度總覽">
+    <div class="kpi-card">
+      <div class="label">總體背誦熟悉率</div>
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm);">
+        <span id="kpi-percent" class="kpi-value kpi-value-primary">0%</span>
+        <span id="kpi-ratio" class="label">0 / 0 個獨立單字</span>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div id="kpi-bar-known" class="progress-fill-known" style="width: 0%;"></div>
+        <div id="kpi-bar-unfamiliar" class="progress-fill-unfamiliar" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="label">已熟悉單字</div>
+      <div id="kpi-known" class="kpi-value kpi-value-sage">0</div>
+      <div class="caption-sage" style="font-size: var(--label-size); margin: 0;">已穩固掌握</div>
+    </div>
+
+    <button type="button" class="kpi-card kpi-card-clickable" onclick="switchMode('review')">
+      <span class="label">不熟待加強清單</span>
+      <span id="kpi-unfamiliar" class="kpi-value kpi-value-error">0</span>
+      <span class="label" style="color: var(--primary);">點擊前往集中複習 →</span>
+    </button>
+
+    <div class="kpi-card">
+      <div class="label">尚未標記</div>
+      <div id="kpi-unmarked" class="kpi-value">0</div>
+      <div class="label">等待學習檢視</div>
+    </div>
+  </section>
+
+  <nav class="mode-nav" aria-label="學習模式切換">
+    <div class="mode-tabs" role="tablist">
+      <button type="button" id="tab-topics" class="mode-tab is-active" role="tab" aria-selected="true" onclick="switchMode('topics')">
+        主題單字表 (23 主題)
+      </button>
+      <button type="button" id="tab-review" class="mode-tab" role="tab" aria-selected="false" onclick="switchMode('review')">
+        不熟單字複習清單
+        <span id="review-badge" class="tab-count">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mode 1: Topic Word List -->
+  <main id="view-topics" class="workspace-split">
+    <aside class="topic-sidebar" aria-label="主題目錄">
+      <div class="topic-sidebar-header">
+        <span class="label">主題分類目錄</span>
+        <span id="sidebar-topic-count" class="label">23 類</span>
+      </div>
+      <ul id="topic-list" class="topic-list"></ul>
+    </aside>
+
+    <div class="mobile-topic-picker">
+      <label for="mobile-topic-select" class="field-label">選擇主題分類</label>
+      <select id="mobile-topic-select" class="select-input" onchange="selectTopic(this.value)"></select>
+    </div>
+
+    <section class="word-area" aria-live="polite">
+      <div class="area-header">
+        <div>
+          <h2 id="current-topic-title" class="section-headline"></h2>
+          <p id="current-topic-sub" class="caption-sage"></p>
+        </div>
+        <div class="area-actions">
+          <button type="button" class="btn btn-subtle" onclick="markCurrentTopicKnown()">本主題全部標記為已熟悉</button>
+          <button type="button" id="btn-reset-topic" class="btn btn-subtle" onclick="handleResetTopic(this)">清除本主題標記</button>
+        </div>
+      </div>
+
+      <div class="filter-toolbar">
+        <div class="field-group">
+          <label for="topic-search" class="field-label">搜尋單字或中文釋義</label>
+          <input type="search" id="topic-search" class="text-input" placeholder="輸入英文單字或中文關鍵字…" oninput="onTopicSearch(this.value)">
+        </div>
+        <div class="field-group">
+          <label for="topic-status-filter" class="field-label">篩選背誦狀態</label>
+          <select id="topic-status-filter" class="select-input" onchange="onTopicStatusFilter(this.value)">
+            <option value="all">顯示全部</option>
+            <option value="unmarked">僅看尚未標記</option>
+            <option value="unfamiliar">僅看標記不熟</option>
+            <option value="known">僅看已熟悉</option>
+          </select>
+        </div>
+        <button type="button" id="btn-mask-topics" class="btn" onclick="toggleMaskMode()">隱藏中文釋義（自測）</button>
+      </div>
+
+      <div id="topic-word-list" class="word-list"></div>
+    </section>
+  </main>
+
+  <!-- Mode 2: Unfamiliar Review Queue -->
+  <main id="view-review" class="word-area" style="display: none;" aria-live="polite">
+    <div class="area-header">
+      <div>
+        <h2 class="section-headline"><strong>不熟單字</strong>集中複習清單</h2>
+        <p id="review-subtitle" class="caption-sage">自動集結所有標記為「不熟」的單字；熟記後可一鍵移出清單</p>
+      </div>
+      <div class="area-actions">
+        <button type="button" id="btn-review-mode-list" class="btn btn-primary" onclick="setReviewSubmode('list')">清單瀏覽模式</button>
+        <button type="button" id="btn-review-mode-card" class="btn" onclick="setReviewSubmode('flashcard')">單字卡抽考模式</button>
+      </div>
+    </div>
+
+    <div id="review-toolbar" class="filter-toolbar">
+      <div class="field-group">
+        <label for="review-search" class="field-label">搜尋不熟單字</label>
+        <input type="search" id="review-search" class="text-input" placeholder="篩選不熟單字或中文…" oninput="onReviewSearch(this.value)">
+      </div>
+      <div class="field-group">
+        <label for="review-topic-filter" class="field-label">依所屬主題篩選</label>
+        <select id="review-topic-filter" class="select-input" onchange="onReviewTopicFilter(this.value)">
+          <option value="all">全部主題</option>
+        </select>
+      </div>
+      <button type="button" id="btn-mask-review" class="btn" onclick="toggleMaskMode()">隱藏中文釋義（自測）</button>
+    </div>
+
+    <div id="review-content"></div>
+  </main>
+
+  <footer class="app-footer">
+    <span>資料來源：Cambridge B1 Preliminary &amp; Preliminary for Schools Vocabulary List (August 2025) Appendix 2 Topic Lists</span>
+    <span>自動存檔機制：變更狀態即時寫入瀏覽器空間，並可選擇綁定單一本機 JSON 進度檔同步讀寫</span>
+  </footer>
+</div>
+
+<api-shim></api-shim>
+
+<script>
+// 1. Complete PET B1 Vocabulary Dictionary (Word -> Traditional Chinese meaning)
+// Template literals used throughout for safe apostrophe/quote handling.
+const RAW_DICT = `
+a.m. / p.m.|上午／下午
+abroad|在國外；出國
+absent|缺席的
+accident|意外事故
+accommodation|住宿
+ache|疼痛
+act (v)|表演；行動
+action|動作；行動
+actor|男演員
+actress|女演員
+ad|廣告
+admission|入場費；許可進入
+advanced|進階的；高級的
+adventure|冒險
+advert|廣告
+advertise|登廣告；宣傳
+advertisement|廣告
+(aero) / (air)plane|飛機
+afraid|害怕的
+afternoon|下午
+ages (for ages)|很久（好久）
+air|空氣
+air conditioning|空調；冷氣
+airline|航空公司
+airport|機場
+alarm (fire/car alarm)|警報器（火警／汽車警報）
+alone|單獨的；孤單的
+amazed|驚奇的
+amazing|令人驚奇的
+ambulance|救護車
+amusing|有趣的；好笑的
+angry|生氣的
+animal|動物
+ankle|腳踝
+announcement|公告；通知
+annoyed|感到惱怒的
+answer|回答；答案
+antique|古董；古老的
+anxious|焦慮的
+apartment|公寓
+apartment block|公寓大樓
+apartment building|公寓大廈
+app|應用程式
+apple|蘋果
+application|申請；申請書
+apply|申請
+appointment|預約；約會
+approximately|大約
+architect|建築師
+area|區域；面積
+argue|爭論
+arithmetic|算術
+arm|手臂
+armchair|扶手椅
+army|軍隊
+arrival|抵達
+arrive|抵達
+art|藝術；美術
+article|文章
+artist|藝術家
+ashamed|羞愧的
+ask|詢問
+aspirin|阿斯匹靈
+assistant|助理
+astronaut|太空人
+at / @|小老鼠符號（電子郵件）
+at sea|在海上
+athlete|運動員
+athletics|田徑運動
+audience|觀眾
+autumn|秋天
+awesome|極好的；令人驚嘆的
+awful|糟糕的
+baby|嬰兒
+backpack|後背包
+backpacker|背包客
+backpacking|背包旅行
+bad|壞的；糟糕的
+badminton|羽毛球
+bag|袋子；包包
+baggage|行李
+bake (v)|烘焙；烤
+balcony|陽台
+ball|球
+ballet|芭蕾舞
+banana|香蕉
+band|樂團
+bandage|繃帶
+bank|銀行
+banker|銀行家
+barbecue|烤肉；烤肉架
+barbecue (n & v)|烤肉
+barber|理髮師
+bargain|特價品；討價還價
+baseball|棒球
+basin|臉盆；水池
+basketball|籃球
+bat|球棒；蝙蝠
+bath(tub)|浴缸
+bathing suit|泳衣（美式）
+bathroom|浴室
+bay|海灣
+beach|海灘
+bean|豆子
+bed|床
+bedroom|臥室
+bee|蜜蜂
+beginner|初學者
+bell|鈴；鐘
+belt|皮帶
+bestseller|暢銷書
+better|更好的
+bicycle|腳踏車
+bicycle / bike|腳踏車
+bike|單車
+bill|帳單
+bin|垃圾桶
+biology|生物學
+bird|鳥
+birthday|生日
+biscuit|餅乾（英式）
+bitter (adj)|苦的
+black|黑色的
+blackboard|黑板
+blanket|毯子
+bleed (v)|流血
+blind|盲的；百葉窗
+block|街區；大樓
+blog|部落格
+blogger|部落客
+blood (n)|血液
+blouse|女式襯衫
+blow|吹
+blue|藍色的
+board|板子；黑板
+board (v)|登機；上船
+board game|桌遊
+boarding pass|登機證
+boat|船
+body|身體
+boil (v)|煮沸
+boiled|水煮的
+bone|骨頭
+book|書；預訂
+bookcase|書櫃
+booking office|售票處
+bookshelf|書架
+bookshop|書店（英式）
+bookstore|書店（美式）
+boot|靴子
+border|邊界
+bored|感到無聊的
+boring|無聊的
+boss|老闆
+bossy|愛發號施令的
+bottle|瓶子
+bottle bank|玻璃瓶回收箱
+bowl|碗
+box|盒子
+boxing|拳擊
+bracelet|手鍊
+brain|大腦
+branch|樹枝；分部
+brave|勇敢的
+bread|麵包
+break|打破；休息
+break (n)|休息時間
+break(time)|下課／休息時間
+break up|放假；解散
+breakfast|早餐
+breath|呼吸；氣息
+breathe|呼吸
+breeze|微風
+bridge|橋樑
+brilliant|傑出的；極好的
+broccoli|花椰菜
+brochure|手冊；小冊子
+brown|棕色的
+brush|刷子；刷
+bucket|水桶
+building|建築物
+bulb|燈泡
+bunch (of bananas)|一串（香蕉）
+burger|漢堡
+bus|公車
+bus station|公車總站
+bus stop|公車站牌
+bush|灌木叢
+business|商業；生意
+businessman|男商人
+businesswoman|女商人
+busy|忙碌的
+butcher|肉販
+butter|奶油
+butterfly|蝴蝶
+button|鈕扣；按鈕
+buy|購買
+by air|搭飛機
+by land|走陸路
+by post|郵寄
+by rail|搭火車
+by road|走公路
+by sea|搭船
+cab|計程車（美式）
+cabbage|高麗菜
+cabin|機艙；小木屋
+cafe / café|咖啡館
+café / cafe|咖啡廳
+cafeteria|自助餐廳
+cake|蛋糕
+calculator|計算機
+call (v)|打電話；稱呼
+call back|回電
+calm|冷靜的；平靜的
+camera|相機
+cameraman|攝影師
+camp|露營；營地
+camping|露營活動
+campsite|露營地
+can (of beans)|罐頭（豆子）
+canal|運河
+candidate|候選人；應試者
+candle|蠟燭
+candy|糖果
+canteen|員工／學校餐廳
+cap|鴨舌帽
+capital city|首都
+captain|船長；隊長
+car|汽車
+car alarm|汽車防盜器
+car park|停車場（英式）
+car park (Am Eng)|停車場
+card|卡片
+career|職涯
+careful|小心的
+carpet|地毯
+carrot|胡蘿蔔
+cartoon|卡通；漫畫
+case|箱子；情況
+cash|現金
+cash machine|提款機
+cashpoint|自動櫃員機
+castle|城堡
+catch (v)|接住；趕上（車）
+cave|洞穴
+CD (player)|CD（播放器）
+ceiling|天花板
+celebrity|名人
+cell phone|手機（美式）
+cellar|地下室
+cent|分（貨幣單位）
+centigrade|攝氏溫度
+central heating|中央暖氣
+century|世紀
+cereal|穀物麥片
+certificate|證書
+chain|鏈條；項鍊
+chair|椅子
+challenging|具挑戰性的
+champion|冠軍
+championship|錦標賽
+change|零錢；改變
+change (v)|更換；轉乘
+changing room|更衣室
+channel|頻道；海峽
+channel (with TV)|電視頻道
+charming|迷人的
+charter|包機；包租
+chat|聊天
+chat room|聊天室
+chat show|脫口秀（英式）
+cheap|便宜的
+check|檢查
+check in (v)|辦理入住／登機
+check-in (n)|報到櫃檯
+check out (v)|退房
+cheerful|開朗的
+cheese|起司
+chef|主廚
+chemist|藥劑師；藥局
+chemistry|化學
+cheque|支票
+chess|西洋棋
+chest of drawers|五斗櫃
+chicken|雞肉；雞
+chill out|放鬆休息
+chilli|辣椒
+chin|下巴
+chips|薯條（英式）
+chocolate|巧克力
+choose|選擇
+cinema|電影院
+circus|馬戲團
+city centre|市中心
+class|班級；課程
+classical|古典的
+classroom|教室
+clean|乾淨的；清潔
+cleaner|清潔工
+clear|清楚的；晴朗的
+clever|聰明的
+click (v)|點擊
+cliff|懸崖
+climate|氣候
+climate change|氣候變遷
+climb (v)|攀爬
+climbing|攀岩；登山
+clinic|診所
+clock|時鐘
+close (v)|關閉
+closed|關閉的
+clothes|衣服
+clothing|衣物
+cloud|雲
+cloudy|多雲的
+club|俱樂部；社團
+coach|長途客運；教練
+coach (n)|教練；客車
+coast|海岸
+coat|大衣；外套
+coconut|椰子
+coffee|咖啡
+cola|可樂
+cold|寒冷的
+cold (n)|感冒
+collar|衣領
+colleague|同事
+collect|收集；領取
+collect(or)|收集（者）
+collection|收藏品
+college|學院；大學
+comb|梳子；梳頭
+comedy|喜劇
+comic|漫畫書；喜劇的
+comment (online)|（線上）留言評論
+communicate|溝通
+communication|通訊；溝通
+company|公司；陪伴
+compete|競爭；比賽
+competition|比賽
+competitor|參賽者
+complain|抱怨
+composition|作文
+computer|電腦
+(computer) programmer|電腦程式設計師
+concert|音樂會
+conference|研討會
+confident|有自信的
+confirm|確認
+confused|感到困惑的
+confusing|令人困惑的
+connect|連接
+connection|連接；關聯
+contest|競賽
+continent|洲；大陸
+contract|合約
+cook|廚師；烹飪
+cook (n & v)|廚師；煮
+cooker|爐具
+cookery|烹飪術
+cookie|餅乾（美式）
+cool|涼爽的；酷的
+corn|玉米
+corner|轉角
+cost (n & v)|花費；費用
+costume|服裝；戲服
+cottage|鄉間小屋
+cotton|棉；棉質的
+cough (n & v)|咳嗽
+country|國家；鄉村
+countryside|鄉間；農村
+course|課程；一道菜
+court|球場；法院
+crazy|瘋狂的
+cream|奶油；乳霜
+credit card|信用卡
+crew|全體船員／機組員
+cricket|板球；蟋蟀
+crossing|路口；人行穿越道
+crossroads|十字路口
+cruel|殘忍的
+cruise|郵輪旅行
+cucumber|小黃瓜
+cup|杯子
+cupboard|櫥櫃
+curious|好奇的
+currency|貨幣
+curriculum|課程綱要
+curry|咖哩
+curtain|窗簾
+cushion|抱枕；坐墊
+customer|顧客
+customs|海關
+customs officer|海關官員
+cut|切；割傷
+cute|可愛的
+CV|履歷表
+cycle (n & v)|騎單車；循環
+cycling|單車運動
+cyclist|單車騎士
+daily|每日的
+damage|損害
+damaged|受損的
+dance|跳舞；舞會
+dancer|舞者
+dancing|跳舞
+danger|危險
+dangerous|危險的
+(dark/light/pale)|（深／淺／淡）色調
+data|資料；數據
+date|日期；約會
+day|一天；白天
+dead|死亡的
+dear|親愛的；昂貴的
+degree|學位；度數
+degrees|度數（溫度）
+delay|延誤
+delayed|延誤的
+delete|刪除
+delicious|美味的
+delighted|欣喜的
+deliver|遞送
+dentist|牙醫
+depart|出發；離站
+department|部門；專櫃
+department store|百貨公司
+departure|出發；離境
+depressed|沮喪的
+desert|沙漠
+designer|設計師
+desk|書桌；辦公桌
+dessert|甜點
+destination|目的地
+detective|偵探
+dial|撥號
+dial up|撥接
+diary|日記；記事本
+dictionary|字典
+die|死亡
+diet|飲食；節食
+different|不同的
+difficult|困難的
+digital|數位的
+digital (adj)|數位的
+digital camera|數位相機
+dining room|餐廳
+dinner|晚餐
+diploma|文憑；結業證書
+direction|方向；指引
+director|導演；主管
+disc / disk|光碟；磁碟
+disc/disk|磁碟／光碟
+disco|迪斯可舞廳
+dish|盤子；菜餚
+dishwasher|洗碗機
+display|展示；螢幕
+diver|潛水員
+diving|潛水
+DJ / disc jockey|唱片騎師（DJ）
+doctor|醫生
+document(s)|文件
+documentary|紀錄片
+doll|洋娃娃
+dollar|元（美元等）
+dolphin|海豚
+donkey|驢子
+door|門
+dot|點（網址中的點）
+double room|雙人房
+download (n & v)|下載
+downstairs|樓下
+drag|拖曳
+drama|戲劇
+draw|畫畫
+drawer|抽屜
+drawing|繪畫
+dress|洋裝；穿衣
+drink|飲料；喝
+drive|開車
+driver|司機；駕駛
+driving/driver’s licence|駕照
+dry|乾燥的；弄乾
+duck|鴨子
+due|預定到達的；應付的
+dustbin|垃圾桶（英式）
+duty-free|免稅的
+duvet|羽絨被
+DVD (player)|DVD（播放器）
+ear|耳朵
+earache|耳痛
+earn|賺取
+earring|耳環
+earth|地球；泥土
+east|東方
+easy|容易的
+eat|吃
+economics|經濟學
+egg|蛋
+electric(al)|電的；用電的
+electronic(s)|電子的；電子產品
+elementary|初級的
+elephant|大象
+elevator|電梯（美式）
+email|電子郵件
+embarrassed|感到尷尬的
+embarrassing|令人尷尬的
+embassy|大使館
+emergency|緊急情況
+employ (v)|僱用
+employee|員工
+employer|雇主
+employment|就業；僱用
+engaged|佔線中的；訂婚的
+engineer|工程師
+enjoyable|令人愉快的
+enter|進入；輸入
+enter (a competition)|參加（比賽）
+entrance|入口
+envelope|信封
+environment|環境
+environmental|環境的
+episode|（劇集）一集
+equipment|設備
+essay|短文；論文
+euro|歐元
+evening|傍晚；晚上
+excellent|極好的
+exchange|交換；兌換
+exchange rate|匯率
+excited|感到興奮的
+exciting|令人興奮的
+exercise|運動；練習
+exhibition|展覽
+exit|出口
+expensive|昂貴的
+explore(r)|探索（探險家）
+explorer|探險家
+extreme sports|極限運動
+eye|眼睛
+face|臉
+facilities|設施
+(sports) facilities|（運動）設施
+factory|工廠
+fall|跌倒
+fall (Am Eng)|秋天（美式）
+famous|有名的
+fan|粉絲；電風扇
+far|遙遠的
+fare|車費；票價
+farm|農場
+farmer|農夫
+farmland|農地
+fashion|時尚
+fasten|繫緊
+favourite|最喜愛的
+fax|傳真
+feel (better/ill/sick)|感覺（好轉／生病／噁心）
+ferry|渡輪
+festival|節慶；音樂節
+fever|發燒
+fiction|小說
+field|田野；領域
+file|檔案
+film|電影
+film maker|電影製作人
+film star|電影明星
+fine|好的；罰款
+finger|手指
+fire|火
+firefighter|消防員
+fireworks|煙火
+fish|魚；釣魚
+fishing|釣魚
+fit|健康的；合身
+fit (v)|合身
+fitness|體適能；健康
+flat|公寓；平坦的
+flatmate|室友（合租公寓）
+flavour|味道；風味
+flight|航班
+flood|洪水
+floor|地板；樓層
+flour|麵粉
+flower|花
+flu|流行性感冒
+fly|飛行；蒼蠅
+fog|霧
+foggy|有霧的
+fold (v)|折疊
+folk music|民謠音樂
+fond|喜愛的
+food|食物
+foot|腳
+football|足球
+football player|足球員
+football player / footballer|足球員
+for sale|待售中
+forecast|氣象預報
+foreign|外國的
+forest|森林
+fork|叉子
+fountain|噴泉
+free|自由的；免費的
+freeze|結冰；冷凍
+freezer|冷凍庫
+French fries|薯條（美式）
+fresh|新鮮的
+fridge|冰箱
+fried|油炸的
+friendly|友善的
+frightened|感到害怕的
+frightening|令人害怕的
+frog|青蛙
+frozen|結冰的；冷凍的
+fruit|水果
+fruit juice|果汁
+fry|煎；炒
+frying pan|平底鍋
+fuel|燃料
+full time|全職
+fun|樂趣
+funny|好笑的；奇怪的
+fur|毛皮
+furniture|家具
+gale|強風；狂風
+gallery|畫廊；美術館
+game|遊戲；比賽
+garage|車庫；修車廠
+garden|花園
+garlic|大蒜
+gas|瓦斯；汽油（美式）
+gas / gas station|汽油／加油站
+gate|大門
+generous|慷慨的
+gentle|溫柔的
+geography|地理學
+get better/worse|好轉／惡化
+get dressed|穿好衣服
+get wet|淋濕
+giraffe|長頸鹿
+glad|高興的
+glass|玻璃杯；玻璃
+glasses|眼鏡
+glove|手套
+go jogging|去慢跑
+go out|外出；約會
+go shopping|去購物
+go (with/together) (phr v)|搭配；相配
+goal|球門；進球；目標
+goalkeeper|守門員
+gold|金色的；黃金
+golden|金黃色的
+golf|高爾夫球
+good|好的
+graduate|畢業；畢業生
+grammar|文法
+grape|葡萄
+grass|草地
+great|極好的
+green|綠色的
+grey / gray|灰色的
+grill|烤架；燒烤
+grill (n & v)|燒烤
+grilled|烤的
+grocery store|雜貨店（美式）
+ground (floor)|一樓（英式地面層）
+group|團體；樂團
+grow|生長；種植
+guard|警衛
+guest|客人；房客
+guest-house|民宿；小型旅館
+guide|導遊；指南
+guidebook|旅遊指南
+guilty|內疚的；有罪的
+guitar|吉他
+guitarist|吉他手
+gym|健身房；體育館
+gymnastics|體操
+hair|頭髮
+hairdresser|美髮師
+half (past)|（幾點）半
+hall|大廳；玄關
+hand|手
+handbag|手提包
+handkerchief|手帕
+handle|把手
+handlebars|腳踏車把手
+handwriting|筆跡；書寫
+hang out|消磨時間；出去玩
+hang up|掛斷電話
+happy|快樂的
+harbour|港口
+hard|困難的；努力的
+hardware|硬體
+hat|帽子
+head|頭；主管
+headache|頭痛
+headline|新聞標題
+headphones|耳機
+health|健康
+healthy|健康的
+hear (v)|聽見
+heat|熱；加熱
+heat (v)|加熱
+heater|暖氣機
+heating|暖氣系統
+heavy|重的
+heel|腳跟；鞋跟
+helicopter|直升機
+helmet|安全帽
+herbs|香草；藥草
+hero|英雄
+heroine|女英雄；女主角
+hi-fi|高傳真音響
+high|高的
+hike|健行
+hill|山丘
+hip hop|嘻哈音樂
+hire|租借；僱用
+history|歷史
+hit (v)|打擊；擊球
+hit song|熱門歌曲
+hitchhike|搭便車旅行
+hobby|嗜好
+hockey|曲棍球
+holidays|假期
+home|家
+homepage|首頁
+homework|家庭作業
+honey|蜂蜜
+hoodie|連帽衛衣
+horror|恐怖
+horse-riding|騎馬
+hospital|醫院
+hot|熱的；辣的
+hotel|飯店
+hour|小時
+house|房子
+housewife|家庭主婦
+housework|家務事
+humid|潮濕的
+humour|幽默
+hungry|飢餓的
+hurt|受傷；疼痛
+ice|冰
+ice cream|冰淇淋
+ice hockey|冰上曲棍球
+ice skates|溜冰鞋
+ice skating|滑冰
+icy|結冰的；冰冷的
+ill|生病的
+illness|疾病
+immigration|移民局；入境檢查
+important|重要的
+impressed|印象深刻的
+inexpensive|不貴的
+information|資訊
+ingredients|食材；原料
+injure|使受傷
+install|安裝
+instructions|操作說明；指示
+instructor|教練；指導員
+instrument|樂器
+intelligent|聰明的
+interested|感興趣的
+interesting|有趣的
+intermediate|中級的
+internet|網際網路
+interval|中場休息
+interview(er)|面試（官）／採訪（者）
+invent|發明
+invention|發明物
+iron|熨斗；熨燙
+island|島嶼
+IT|資訊科技
+jacket|夾克
+jam|果醬
+January – December|一月到十二月
+jazz music|爵士樂
+jealous|嫉妒的
+jeans|牛仔褲
+jet|噴射機
+jewellery / jewelry|珠寶首飾
+job|工作
+jogging|慢跑
+join in|加入；參與
+joke|笑話
+journalist|記者
+journey|旅程
+judge|法官；裁判
+jug|水壺；大壺
+juice|果汁
+jump|跳躍
+jumper|套頭毛衣
+jungle|叢林
+kangaroo|袋鼠
+keen|熱衷的
+keen on|熱衷於……
+keep fit|保持健康
+kettle|熱水壺
+key|鑰匙；關鍵
+keyboard|鍵盤
+kick (v)|踢
+kind|仁慈的；種類
+king|國王
+kit|成套裝備；球衣
+kitchen|廚房
+knee|膝蓋
+knife|刀子
+knit|編織
+know|知道；認識
+label|標籤
+laboratory|實驗室
+laboratory (lab)|實驗室
+ladder|梯子
+lake|湖泊
+lamb|羊肉；小羊
+lamp|檯燈
+land|土地；陸地
+land (v)|降落；著陸
+language|語言
+laptop (computer)|筆記型電腦
+laugh|笑
+laundry|待洗衣物；洗衣店
+lawyer|律師
+lazy|懶惰的
+leaf|樹葉
+league|聯盟；聯賽
+learn|學習
+leather|皮革
+leave|離開
+lecturer|大學講師
+left|左邊；剩下的
+leg|腿
+lemon|檸檬
+lemonade|檸檬水
+lesson|一堂課
+letter|信件；字母
+lettuce|生菜；萵苣
+level|程度；等級
+librarian|圖書館員
+library|圖書館
+lie down|躺下
+lift|電梯（英式）
+light|光；電燈
+lightning|閃電
+(clothes) line|曬衣繩
+lion|獅子
+listen to|聆聽
+litter|亂丟的垃圾
+living-room|客廳
+lock|鎖；鎖上
+locker (room)|置物櫃（室）
+logo|商標；標誌
+long jump|跳遠
+look at|注視；看
+lorry|卡車（英式）
+lovely|可愛的；美好的
+luck|運氣
+lucky|幸運的
+luggage|行李
+lunch|午餐
+luxury|奢華；奢侈品
+machine|機器
+mad|瘋狂的；生氣的
+magazine|雜誌
+magic|魔術；魔法
+main course|主菜
+make-up|化妝品
+mall|購物中心
+mall (shopping)|大型購物中心
+(shopping) mall|購物中心
+manager|經理
+map|地圖
+mark|分數；記號
+market|市場
+married|已婚的
+match|比賽；火柴
+match (v)|相配
+material|材料；布料
+math(s)|數學
+mathematics|數學
+meal|一餐
+mean|意思是；刻薄的
+meaning|意義
+meat|肉類
+mechanic|技工；修車師傅
+medicine|藥；醫學
+meeting|會議
+melon|瓜果
+member|成員
+member(ship)|會員（資格）
+mention|提及
+menu|菜單
+message|訊息
+microphone|麥克風
+microwave (n)|微波爐
+midnight|午夜
+mild|溫和的
+milk|牛奶
+mineral water|礦泉水
+minute|分鐘
+mirror|鏡子
+miserable|悲慘的；難過的
+miss|錯過；想念
+mobile phone|行動電話
+model|模型；模特兒
+modern|現代的
+moment|時刻；片刻
+Monday – Sunday|星期一到星期日
+money|金錢
+monkey|猴子
+month|月份
+monthly|每月的
+monument|紀念碑
+moon|月亮
+morning|早上
+mosquito|蚊子
+motor-racing|賽車運動
+motorbike|摩托車
+motorway|高速公路（英式）
+mountain|山脈
+mouse|滑鼠；老鼠
+mouse mat|滑鼠墊
+mouse/mice|老鼠（單／複數）
+move|移動；搬家
+mug|馬克杯
+museum|博物館
+mushroom|蘑菇
+music|音樂
+musician|音樂家
+nationality|國籍
+nature|大自然
+nature studies|自然科
+necklace|項鍊
+negative|負面的；否定的
+neighbour|鄰居
+nervous|緊張的
+net|網路；球網
+news|新聞
+newspaper|報紙
+nice|好的；親切的
+night|夜晚
+nightlife|夜生活
+noisy|吵雜的
+noon|正午
+normal|正常的
+north|北方
+nose|鼻子
+note|筆記；紙條
+(notice) board|佈告欄
+notice board|佈告欄
+novelist|小說家
+nurse|護理師
+occupation|職業
+ocean|海洋
+o’clock|……點鐘
+office|辦公室
+officer (e.g. prison/police)|官員／警官
+oil|油；石油
+old|老的；舊的
+old-fashioned|過時的
+old-fashioned (adj)|老式的；過時的
+omelette|歐姆蛋
+on board|在船上／機上
+on business|出差中
+on foot|步行
+on holiday|度假中
+on time|準時
+on vacation|度假中（美式）
+onion|洋蔥
+online|線上的
+opening hours|營業時間
+opera|歌劇
+operate|操作；動手術
+operation|手術；運作
+operator|接線生；操作員
+orange|橘子；橘色的
+orchestra|管弦樂團
+order|點餐；訂購；順序
+ordinary|普通的
+original|原本的；原創的
+out of work|失業
+oven|烤箱
+overnight|過夜的
+owner|擁有者；業主
+pain|疼痛
+painful|疼痛的
+paint|油漆；畫畫
+painter|畫家；油漆工
+painting|畫作
+palace|宮殿
+pan|平底鍋
+pants|長褲（美式）
+parcel|包裹
+park|公園
+park (v)|停車
+parking lot|停車場（美式）
+parking space|停車位
+parrot|鸚鵡
+part time|兼職
+party|派對
+passenger|乘客
+passport|護照
+password|密碼
+past|過去；經過
+pasta|義大利麵
+path|小徑
+patient|有耐心的
+patient (n)|病人
+pattern|圖案；樣式
+pavement|人行道（英式）
+pay (for)|付款
+PC|個人電腦
+pea|豌豆
+peach|桃子
+peanut|花生
+pear|梨子
+pencil case|鉛筆盒
+penguin|企鵝
+penny|便士
+pepper|胡椒；青椒／甜椒
+perform|表演；執行
+performance|表演；表現
+performer|表演者
+perfume|香水
+personal|個人的
+petrol|汽油（英式）
+petrol (Br Eng)|汽油
+petrol station|加油站（英式）
+pharmacy|藥局
+phone|電話
+photo|照片
+photograph|照片；拍照
+photographer|攝影師
+photography|攝影
+physics|物理學
+picnic|野餐
+pie|派；餡餅
+piece of cake|一塊蛋糕；小事一樁
+pill|藥丸
+pillow|枕頭
+pilot|機師；飛行員
+pineapple|鳳梨
+pink|粉紅色的
+pipe|管子
+pitch (n)|球場（英式）
+pizza|披薩
+planet|行星
+plant|植物；種植
+plastic|塑膠
+plate|盤子
+platform|月台
+play|戲劇；玩；演奏
+play (v)|玩；打球；演奏
+playground|遊樂場；操場
+pleasant|令人愉快的
+plot|情節；地塊
+plug|插頭；塞子
+plug in|插上電源
+pocket|口袋
+podcast|播客（Podcast）
+poem|詩
+poet|詩人
+point(s)|分數；點
+police officer|警官
+police station|警察局
+policeman|男警察
+policewoman|女警察
+politician|政治人物
+pollution|污染
+poor|貧窮的；可憐的
+pop music|流行音樂
+port|港口
+porter|搬運工；門房
+positive|正面的；積極的
+post (n)|郵件；貼文
+post office|郵局
+postcard|明信片
+postman|郵差
+potato|馬鈴薯
+pottery|陶器
+pound|英鎊；磅
+practice (n)|練習（名詞）
+practise (v)|練習（動詞）
+prescription|處方箋
+presenter|節目主持人
+president|總統；主席
+pretty|漂亮的
+price|價格
+primary school|小學
+print|列印
+printer|印表機
+prison|監獄
+prize|獎品；獎項
+problem|問題
+profession|專業；職業
+professional|專業的；專業人士
+professor|教授
+program(me)|節目；程式
+programme|節目；計畫
+prohibited|被禁止的
+project|專題；計畫
+pronounce|發音
+pronunciation|發音
+property|房產；財產
+public transport|大眾運輸
+publisher|出版商
+pullover|套頭毛衣
+pupil|小學生；學生
+purple|紫色的
+purse|零錢包；女用手提包
+put on|穿上
+qualification|資格；學歷
+quarter (past / to)|一刻鐘（過／差十五分）
+queen|女王；王后
+question|問題
+quick|快速的
+quiet|安靜的
+quit|離職；放棄
+quiz|小考；益智問答
+rabbit|兔子
+race|賽跑；比賽
+race track|賽道
+racing|賽跑；賽車
+racket|球拍
+radio|收音機；廣播
+rail(road)|鐵路
+railway|鐵路
+railway station|火車站
+rain|雨；下雨
+raincoat|雨衣
+rainforest|雨林
+range|山脈；範圍
+read|閱讀
+ready|準備好的
+real|真實的
+realistic|寫實的；切合實際的
+reasonable|合理的
+receipt|收據
+reception|接待處；櫃檯
+receptionist|櫃檯接待員
+recipe|食譜
+recording|錄音；唱片
+recover|康復
+recycle|回收
+recycled|回收再製的
+recycling|回收再利用
+red|紅色的
+reduce|減少；減價
+reduced|打折的；減少的
+refreshments|茶點；點心
+refrigerator|電冰箱
+region|地區
+register|登記；註冊
+relaxed|感到放鬆的
+reliable|可靠的
+relieved|如釋重負的
+remember|記得
+remote control|遙控器
+rent|租借；租金
+repair|修理
+repair (v)|修理
+reply|回覆
+reporter|記者
+research|研究
+reservation|預約；訂位
+reserve|預訂；保留
+reserve (n)|預備隊員
+rest (n & v)|休息
+restaurant|餐廳
+retire|退休
+retirement|退休
+return|退貨；返回
+return (n & v)|來回票；返回
+review|評論；複習
+rice|米飯
+rich|富有的
+ride|騎乘；兜風
+ride (n & v)|騎乘
+rider|騎手
+riding|騎馬；騎車
+right|正確的；右邊的
+ring|戒指；打電話
+ring up|打電話給某人
+river|河流
+road|道路
+road sign|路標
+roast (v & adj)|烘烤；烤過的
+robot|機器人
+rock|岩石；搖滾樂
+rock music|搖滾樂
+rocket|火箭
+roll|麵包捲；滾動
+romantic|浪漫的
+roof|屋頂
+room|房間；空間
+roommate|室友
+rope|繩索
+roundabout|圓環
+route|路線
+row|一排；划船
+rubber|橡皮擦；橡膠
+rubbish|垃圾
+rubbish (bin)|垃圾（桶）
+rude|粗魯的
+rugby|橄欖球
+ruin|遺跡；廢墟
+ruler|尺；統治者
+run|跑步；經營
+run (n & v)|跑步
+running|跑步運動
+sad|悲傷的
+safe (adj)|安全的
+sail (n & v)|航行；帆
+sailing|帆船運動
+sailor|水手
+salad|沙拉
+salary|薪水
+sales assistant|售貨員
+salesman|男店員；男業務
+saleswoman|女店員；女業務
+salmon|鮭魚
+salt|鹽
+sand|沙子
+sandal|涼鞋
+sandwich|三明治
+satisfied|感到滿意的
+sauce|醬汁
+saucepan|燉鍋；深平底鍋
+saucer|茶碟
+sausage|香腸
+save|存錢；拯救；節省
+say|說
+scarf|圍巾
+scene|場景；現場
+scenery|風景
+school|學校
+science|科學
+scientist|科學家
+scooter|滑板車；輕型機車
+score|得分；比數
+screen|螢幕
+sculpture|雕塑
+sea|大海
+seaside|海邊
+season|季節
+seat|座位
+second|秒；第二
+second-hand|二手的
+secondary school|中學
+secretary|秘書
+security guard|保全人員
+selfie|自拍照
+sell|賣；銷售
+sentence|句子
+series|連續劇；系列
+serious|嚴肅的；嚴重的
+server|伺服器
+(bus) service|（公車）班次服務
+share (online)|（線上）分享
+shark|鯊魚
+sheet|床單；一張紙
+shelf|架子
+ship|大船
+shirt|襯衫
+shoe|鞋子
+shoot(ing)|射門；射擊
+shop|商店；購物
+shop assistant|店員
+shopper|購物者
+shopping|購物
+shopping centre|購物中心
+shorts|短褲
+shoulder|肩膀
+shout|大喊
+shower|淋浴；陣雨
+sick|生病的；噁心的
+sightseeing|觀光
+sign up (v)|報名註冊
+signpost|路標；指示牌
+silk|絲綢
+silver|銀色的；銀
+singer|歌手
+single room|單人房
+sink|水槽；下沉
+sitting room|起居室；客廳
+size|尺寸
+skateboard|滑板
+skating|溜冰
+skiing|滑雪
+skin|皮膚
+skirt|裙子
+sky|天空
+sleeve(less)|袖子（無袖的）
+slice (n)|切片
+slide|溜滑梯；滑動
+slim|苗條的
+slow|緩慢的
+small|小的
+smart|聰明的；時髦的
+smartphone|智慧型手機
+snack|點心；零食
+snow|雪；下雪
+snowboard|滑雪板
+snowboarding|單板滑雪
+snowfall|降雪量
+soap|肥皂
+soap opera|肥皂劇
+soccer|足球（美式）
+social media|社群媒體
+socks|襪子
+sofa|沙發
+soft|柔軟的
+soft drink|無酒精飲料（汽水）
+software|軟體
+soldier|士兵
+sorry|抱歉的；遺憾的
+soundtrack|電影原聲帶
+soup|湯
+sour|酸的
+south|南方
+space|太空；空間
+spaceship|太空船
+speak|說話；演講
+special|特別的
+species|物種
+speed|速度
+spend|花費（金錢／時間）
+spicy|辣的
+spinach|菠菜
+spoon|湯匙
+sport(s)|運動
+sports centre|運動中心
+spring|春天；泉水
+square|廣場；正方形
+squash|壁球
+stadium|體育場
+staff|全體職員
+stage|舞台；階段
+stairs|樓梯
+star|星星；明星
+station|車站
+stay (v)|停留；住宿
+steak|牛排
+step|階梯；腳步
+stomach|胃；肚子
+stomach ache|胃痛
+stone|石頭
+store|商店
+storm|暴風雨
+strange|奇怪的；陌生的
+strawberry|草莓
+stream|小溪
+street|街道
+stress|壓力
+stripe|條紋
+strong|強壯的
+student|學生
+studies|學業；研究
+study (v)|研讀；學習
+stupid|愚蠢的
+subject|科目；主題
+subway|地鐵（美式）；地下道
+sugar|糖
+suit|西裝；套裝
+suitcase|行李箱
+summer|夏天
+sun|太陽
+sunbathe|日光浴
+sunglasses|太陽眼鏡
+sunny|晴朗的
+sunrise|日出
+sunset|日落
+sunshine|陽光
+supermarket|超市
+sure|確定的
+surf|衝浪
+surfboard|衝浪板
+surfboarding|衝浪運動
+surfing|衝浪
+surprised|感到驚訝的
+surround|圍繞
+sweater|毛衣
+sweatshirt|運動衫；大學T
+sweet (adj & n)|甜的；糖果
+swim|游泳
+swimming|游泳運動
+swimming costume|泳衣（英式）
+swimming pool|游泳池
+swimsuit|泳衣
+switch|開關
+switch off|關掉（電源）
+switch on|打開（電源）
+table|桌子
+table tennis|桌球
+tablet|藥錠；平板電腦
+take exercise|做運動
+take off|脫下；起飛
+take part|參加；參與
+takeaway|外帶餐點
+talk|說話；談話
+talk show|脫口秀（美式）
+tall|高的
+tap|水龍頭
+taste|味道；品嚐
+tasty|美味的
+taxi|計程車
+taxi driver|計程車司機
+tea|茶
+teach|教導
+teacher|老師
+team|團隊；球隊
+technology|科技
+telephone|電話
+television|電視
+tell|告訴
+temperature|溫度；發燒
+tennis|網球
+tennis player|網球選手
+tent|帳篷
+term|學期；詞彙
+terrible|糟糕透頂的
+text|簡訊；文字
+text message|簡訊
+theatre|劇院；戲院
+thirsty|口渴的
+thriller|驚悚片
+throw (v)|投擲
+thumb|大拇指
+thunder(storm)|雷（雷雨）
+ticket|票券
+tie|領帶；綁
+tiger|老虎
+tights|褲襪
+time|時間
+tired|疲倦的
+toast|吐司
+today|今天
+toe|腳趾
+toilet|廁所
+tomato|番茄
+tomorrow|明天
+tonight|今晚
+tooth|牙齒
+toothache|牙痛
+toothbrush|牙刷
+torch|手電筒
+tour (n & v)|觀光旅遊
+tour guide|導遊
+tourist|觀光客
+tourist information centre|旅客服務中心
+towel|毛巾
+tower|高塔
+town|城鎮
+toy|玩具
+track|軌道；跑道
+tracksuit|運動套裝
+trade|貿易
+traffic|交通
+traffic (jam)|交通（阻塞）
+traffic jam|塞車
+traffic lights|紅綠燈
+train|火車；訓練
+train(ing)|訓練
+trainer(s)|教練；運動鞋
+tram|輕軌電車
+transfer|轉乘；轉帳
+translate|翻譯
+translation|翻譯
+transport|交通運輸
+travel|旅行
+travel agent|旅行社人員
+tree|樹
+trip|短途旅行
+trousers|長褲（英式）
+true|真實的
+try on|試穿
+T-shirt|T恤
+tuna|鮪魚
+tunnel|隧道
+turkey|火雞
+turn off|關掉
+turn on|打開
+turning|轉彎處
+TV (screen/set)|電視（螢幕／機組）
+typical|典型的
+tyre/tire|輪胎
+umbrella|雨傘
+unable|無法的
+underground|地鐵（英式）；地下的
+underground train|地下鐵列車
+underpants|男用內褲
+underwear|內衣褲
+undress|脫衣
+unemployed|失業的
+unhappy|不快樂的
+uniform|制服
+university|大學
+unusual|不尋常的
+upload (n & v)|上傳
+upstairs (adv)|在樓上
+useful|有用的
+valley|山谷
+vase|花瓶
+vegetable|蔬菜
+vegetarian|素食者；素食的
+vehicle|交通工具
+versus / v|對抗；對戰（vs.）
+video|影片
+video clip|短片
+village|村莊
+visa|簽證
+visitor|訪客
+vocabulary|字彙
+volleyball|排球
+volume|音量；體積
+volunteer|志工；自願
+volunteer (n)|志工
+wage(s)|工資
+waiter|男服務生
+waiter/waitress|服務生
+waiting room|候診室／候車室
+waitress|女服務生
+walk|走路；散步
+walk (v)|走路
+wall|牆壁
+wallet|皮夾
+warm|溫暖的
+wash up|洗碗；洗手
+washing machine|洗衣機
+waste|浪費；廢棄物
+watch|手錶；觀看
+watch (v)|觀看
+water|水；澆水
+water skiing|滑水運動
+waterfall|瀑布
+waves|海浪
+way|路；方式
+wear (out)|穿著（磨破）
+weather|天氣
+web|全球資訊網
+web page|網頁
+webcam|網路攝影機
+website|網站
+week|星期；週
+weekday|平日（週一至五）
+weekend|週末
+weekly|每週的
+well|健康的；好地
+well (adj)|身體健康的
+west|西方
+wet|潮濕的
+wet suit, wetsuit|防寒衣；潛水衣
+wheel|輪子
+white|白色的
+wild|野生的
+wildlife|野生動植物
+win|贏得
+wind|風
+window|窗戶
+windscreen|擋風玻璃
+windy|多風的
+winter|冬天
+wonderful|極好的
+wood|樹林；木頭
+wool|羊毛
+wool(len)|羊毛（製的）
+word|單字；話語
+work|工作
+worker|工人；工作者
+working hours|工作時間
+workout|健身鍛鍊
+world|世界
+worried|擔心的
+wrong|錯誤的
+year|年
+yellow|黃色的
+yesterday|昨天
+yoga|瑜珈
+yog(h)urt|優格
+young|年輕的
+zebra|斑馬
+zoo|動物園
+`;
+
+// 2. Topic Definitions & Complete Appendix 2 Lists
+const RAW_TOPICS = [
+  {
+    id: `clothes`,
+    zh: `服飾與配件`,
+    en: `Clothes and Accessories`,
+    words: [
+      `backpack`, `bag`, `belt`, `blouse`, `boot`, `bracelet`, `button`, `cap`,
+      `chain`, `clothes`, `clothing`, `coat`, `collar`, `cotton`, `dress`, `earring`,
+      `fashion`, `fasten`, `fit (v)`, `fold (v)`, `get dressed`, `glasses`, `glove`,
+      `go (with/together) (phr v)`, `handbag`, `handkerchief`, `hat`, `hoodie`,
+      `jacket`, `jeans`, `jewellery / jewelry`, `jumper`, `kit`, `knit`, `label`,
+      `laundry`, `leather`, `make-up`, `match (v)`, `material`, `necklace`,
+      `old-fashioned (adj)`, `pants`, `pattern`, `perfume`, `plastic`, `pocket`,
+      `pullover`, `purse`, `put on`, `raincoat`, `ring`, `scarf`, `shirt`, `shoe`,
+      `shorts`, `silk`, `size`, `skirt`, `sleeve(less)`, `socks`, `stripe`, `suit`,
+      `sunglasses`, `sweater`, `sweatshirt`, `swimming costume`, `take off`, `tie`,
+      `tights`, `tracksuit`, `trainers`, `trousers`, `T-shirt`, `umbrella`,
+      `underpants`, `underwear`, `undress`, `uniform`, `wallet`, `watch`,
+      `wear (out)`, `wet suit, wetsuit`, `wool(len)`
+    ]
+  },
+  {
+    id: `colours`,
+    zh: `顏色`,
+    en: `Colours`,
+    words: [
+      `(dark/light/pale)`, `black`, `blue`, `brown`, `gold`, `golden`, `green`,
+      `grey / gray`, `orange`, `pink`, `purple`, `red`, `silver`, `white`, `yellow`
+    ]
+  },
+  {
+    id: `tech`,
+    zh: `通訊與科技`,
+    en: `Communications and Technology`,
+    words: [
+      `access`, `address`, `app`, `at / @`, `blog`, `blogger`, `by post`,
+      `calculator`, `call (v)`, `call back`, `CD (player)`, `cell phone`, `chat`,
+      `chat room`, `click (v)`, `comment (online)`, `computer`, `connect`,
+      `connection`, `data`, `delete`, `dial`, `dial up`, `digital`, `digital camera`,
+      `disc/disk`, `dot`, `download (n & v)`, `drag`, `DVD (player)`,
+      `electronic(s)`, `email`, `engaged`, `enter`, `envelope`, `equipment`, `fax`,
+      `file`, `hang up`, `hardware`, `headline`, `homepage`, `install`, `internet`,
+      `invent`, `invention`, `IT`, `keyboard`, `laptop (computer)`, `machine`,
+      `message`, `microphone`, `mobile phone`, `mouse`, `mouse mat`, `net`, `online`,
+      `operator`, `parcel`, `password`, `PC`, `phone`, `photograph`, `photography`,
+      `podcast`, `post (n)`, `postcard`, `print`, `printer`, `program(me)`, `reply`,
+      `ring`, `ring up`, `robot`, `screen`, `server`, `share (online)`, `sign up (v)`,
+      `smartphone`, `social media`, `software`, `switch off`, `switch on`, `talk`,
+      `telephone`, `text`, `text message`, `turn off`, `turn on`, `upload (n & v)`,
+      `video clip`, `volume`, `web`, `web page`, `webcam`, `website`
+    ]
+  },
+  {
+    id: `education`,
+    zh: `教育與學習`,
+    en: `Education`,
+    words: [
+      `absent`, `advanced`, `arithmetic`, `art`, `beginner`, `bell`, `biology`,
+      `blackboard`, `board`, `book`, `bookshelf`, `break up`, `break(time)`,
+      `certificate`, `chemistry`, `class`, `classroom`, `clever`, `coach`, `college`,
+      `composition`, `course`, `curriculum`, `degree`, `desk`, `dictionary`,
+      `diploma`, `drama`, `economics`, `elementary`, `essay`, `geography`,
+      `graduate`, `handwriting`, `history`, `homework`, `information`, `instructions`,
+      `instructor`, `intermediate`, `IT`, `know`, `laboratory (lab)`, `language`,
+      `learn`, `lesson`, `level`, `library`, `mark`, `math(s)`, `mathematics`, `music`,
+      `nature studies`, `note`, `notice board`, `pencil case`, `photography`,
+      `physics`, `practice (n)`, `practise (v)`, `primary school`, `project`,
+      `pupil`, `qualification`, `read`, `register`, `remember`, `research`, `rubber`,
+      `ruler`, `school`, `science`, `secondary school`, `student`, `studies`,
+      `study (v)`, `subject`, `teach`, `teacher`, `technology`, `term`, `test`,
+      `university`
+    ]
+  },
+  {
+    id: `entertainment`,
+    zh: `娛樂與媒體`,
+    en: `Entertainment and Media`,
+    words: [
+      `act (v)`, `action`, `actor`, `actress`, `ad`, `admission`, `adventure`,
+      `advert`, `advertisement`, `app`, `art`, `article`, `audience`, `ballet`,
+      `band`, `bestseller`, `board game`, `book`, `camera`, `card`, `cartoon`,
+      `CD (player)`, `celebrity`, `channel`, `chat show`, `chess`, `cinema`, `circus`,
+      `classical`, `comedy`, `comic`, `competition`, `concert`, `dance`, `dancer`,
+      `disc / disk`, `disco`, `display`, `DJ / disc jockey`, `documentary`, `drama`,
+      `draw`, `drawing`, `DVD (player)`, `entrance`, `episode`, `exhibition`, `exit`,
+      `festival`, `film`, `film maker`, `film star`, `fireworks`, `folk music`, `fun`,
+      `go out`, `group`, `guitar`, `guitarist`, `headline`, `headphones`, `hero`,
+      `heroine`, `hip hop`, `hit song`, `horror`, `humour`, `instrument`, `interval`,
+      `interview(er)`, `jazz music`, `journalist`, `keyboard`, `laugh`, `listen to`,
+      `look at`, `magazine`, `magic`, `museum`, `music`, `musician`, `news`,
+      `newspaper`, `opera`, `orchestra`, `paint`, `painter`, `perform`, `performance`,
+      `performer`, `play`, `plot`, `podcast`, `poem`, `pop music`, `presenter`,
+      `production`, `programme`, `quiz`, `recording`, `review`, `rock music`,
+      `romantic`, `row`, `scene`, `screen`, `selfie`, `series`, `soap opera`,
+      `soundtrack`, `stage`, `star`, `studio`, `talk show`, `television`, `thriller`,
+      `video`
+    ]
+  },
+  {
+    id: `environment`,
+    zh: `環境保護`,
+    en: `Environment`,
+    words: [
+      `bottle bank`, `climate change`, `gas`, `litter`, `petrol (Br Eng)`,
+      `pollution`, `prohibited`, `public transport`, `recycle`, `recycled`,
+      `recycling`, `rubbish (bin)`, `traffic (jam)`, `volunteer`, `waste`
+    ]
+  },
+  {
+    id: `food`,
+    zh: `食物與飲品`,
+    en: `Food and Drink`,
+    words: [
+      `apple`, `bake (v)`, `banana`, `barbecue (n & v)`, `bean`, `biscuit`,
+      `bitter (adj)`, `boil (v)`, `boiled`, `bottle`, `bowl`, `box`, `bread`,
+      `break`, `breakfast`, `broccoli`, `bunch (of bananas)`, `burger`, `butter`,
+      `cabbage`, `café / cafe`, `cafeteria`, `cake`, `can (of beans)`, `candy`,
+      `canteen`, `carrot`, `cereal`, `cheese`, `chef`, `chicken`, `chilli`, `chips`,
+      `chocolate`, `coconut`, `coffee`, `cola`, `cook (n & v)`, `cooker`, `cookery`,
+      `cookie`, `corn`, `cream`, `cucumber`, `cup`, `curry`, `cut`, `delicious`,
+      `dessert`, `diet`, `dinner`, `dish`, `drink`, `duck`, `eat`, `egg`, `fish`,
+      `flavour`, `flour`, `food`, `fork`, `French fries`, `fresh`, `fridge`, `fried`,
+      `fruit`, `fruit juice`, `fry`, `frying pan`, `garlic`, `glass`, `grape`,
+      `grill (n & v)`, `grilled`, `herbs`, `honey`, `hot`, `hungry`, `ice`,
+      `ice cream`, `ingredients`, `jam`, `jug`, `juice`, `kitchen`, `knife`, `lamb`,
+      `lemon`, `lemonade`, `lettuce`, `lunch`, `main course`, `meal`, `meat`, `melon`,
+      `menu`, `microwave (n)`, `milk`, `mineral water`, `mushroom`, `oil`, `omelette`,
+      `onion`, `orange`, `pan`, `pasta`, `pea`, `peach`, `peanut`, `pear`, `pepper`,
+      `picnic`, `pie`, `piece of cake`, `pineapple`, `pizza`, `plate`, `potato`,
+      `recipe`, `refreshments`, `rice`, `roast (v & adj)`, `roll`, `salad`, `salmon`,
+      `salt`, `sandwich`, `sauce`, `saucepan`, `saucer`, `sausage`, `slice (n)`,
+      `snack`, `soft drink`, `soup`, `sour`, `spicy`, `spinach`, `spoon`, `steak`,
+      `strawberry`, `sugar`, `sweet (adj & n)`, `takeaway`, `taste`, `tasty`, `tea`,
+      `thirsty`, `toast`, `tomato`, `tuna`, `turkey`, `vegetable`, `vegetarian`,
+      `waiter`, `waitress`, `wash up`, `yog(h)urt`
+    ]
+  },
+  {
+    id: `health`,
+    zh: `健康、醫療與運動`,
+    en: `Health, Medicine and Exercise`,
+    words: [
+      `accident`, `ache`, `ambulance`, `ankle`, `appointment`, `arm`, `aspirin`,
+      `baby`, `bandage`, `bleed (v)`, `blood (n)`, `body`, `bone`, `brain`, `break`,
+      `breath`, `breathe`, `check`, `chemist`, `chin`, `clean`, `cold (n)`, `comb`,
+      `cough (n & v)`, `cut`, `damage`, `danger`, `dangerous`, `dead`, `dentist`,
+      `die`, `diet`, `doctor`, `ear`, `earache`, `emergency`, `exercise`, `eye`,
+      `face`, `fall`, `feel (better/ill/sick)`, `fever`, `finger`, `fit`, `flu`,
+      `foot`, `get better/worse`, `go jogging`, `gym`, `gymnastics`, `hair`, `hand`,
+      `head`, `headache`, `health`, `hear (v)`, `heel`, `hospital`, `hurt`, `ill`,
+      `illness`, `injure`, `keep fit`, `knee`, `leg`, `lie down`, `medicine`, `nose`,
+      `nurse`, `operate`, `operation`, `pain`, `painful`, `patient (n)`, `pharmacy`,
+      `pill`, `prescription`, `problem`, `recover`, `rest (n & v)`, `run`, `shoulder`,
+      `sick`, `skin`, `soap`, `sore throat`, `stomach`, `stomach ache`, `stress`,
+      `swim`, `tablet`, `take exercise`, `temperature`, `thumb`, `tired`, `toe`,
+      `tooth`, `toothache`, `toothbrush`, `walk`, `well (adj)`
+    ]
+  },
+  {
+    id: `hobbies`,
+    zh: `興趣與休閒`,
+    en: `Hobbies and Leisure`,
+    words: [
+      `barbecue`, `beach`, `bicycle`, `bike`, `camera`, `camp`, `camping`, `campsite`,
+      `CD (player)`, `chess`, `chill out`, `club`, `collect(or)`, `collection`,
+      `computer`, `cookery`, `cruise`, `dance`, `dancing`, `doll`, `draw`, `drawing`,
+      `DVD (player)`, `facilities`, `fan`, `festival`, `fiction`, `gallery`, `go out`,
+      `go shopping`, `guitar`, `hang out`, `hike`, `hire`, `hobby`, `holidays`,
+      `ice skates`, `jogging`, `join in`, `keen on`, `keep fit`, `magazine`,
+      `member(ship)`, `model`, `museum`, `music`, `musician`, `nightlife`,
+      `opening hours`, `paint`, `painting`, `park`, `party`, `photograph`, `picnic`,
+      `playground`, `pottery`, `quiz`, `rope`, `sculpture`, `sightseeing`, `slide`,
+      `sunbathe`, `tent`, `torch`
+    ]
+  },
+  {
+    id: `house`,
+    zh: `居家與住宅`,
+    en: `House and Home`,
+    words: [
+      `accommodation`, `address`, `air conditioning`, `alarm (fire/car alarm)`,
+      `antique`, `apartment`, `armchair`, `balcony`, `basin`, `bath(tub)`,
+      `bathroom`, `bed`, `bedroom`, `bell`, `bin`, `blanket`, `blind`, `block`,
+      `(notice) board`, `bookcase`, `bookshelf`, `bowl`, `box`, `brush`, `bucket`,
+      `bulb`, `candle`, `carpet`, `ceiling`, `cellar`, `central heating`, `chair`,
+      `channel (with TV)`, `chest of drawers`, `clock`, `computer`, `cooker`,
+      `cottage`, `cupboard`, `curtain`, `cushion`, `desk`, `digital (adj)`,
+      `dining room`, `dish`, `dishwasher`, `door`, `downstairs`, `drawer`, `dustbin`,
+      `duvet`, `DVD (player)`, `electric(al)`, `entrance`, `fan`, `flat`, `flatmate`,
+      `floor`, `freezer`, `fridge`, `frying pan`, `furniture`, `garage`, `garden`,
+      `gas`, `gate`, `grill`, `ground (floor)`, `hall`, `handle`, `heat (v)`,
+      `heater`, `heating`, `hi-fi`, `home`, `house`, `housewife`, `housework`, `iron`,
+      `jug`, `kettle`, `key`, `kitchen`, `ladder`, `lamp`, `laptop (computer)`,
+      `lift`, `light`, `(clothes) line`, `living-room`, `lock`, `microwave (n)`,
+      `mirror`, `mug`, `neighbour`, `oil`, `oven`, `pan`, `path`, `pillow`, `pipe`,
+      `plant`, `plug`, `plug in`, `property`, `radio`, `refrigerator`, `remote control`,
+      `rent`, `repair`, `roof`, `room`, `roommate`, `rubbish`, `safe (adj)`, `seat`,
+      `sheet`, `shelf`, `shower`, `sink`, `sitting room`, `sofa`, `stairs`, `stay (v)`,
+      `step`, `surround`, `switch`, `table`, `tap`, `telephone`, `television`,
+      `toilet`, `towel`, `tower`, `toy`, `TV (screen/set)`, `upstairs (adv)`, `vase`,
+      `video`, `wall`, `washing machine`, `window`
+    ]
+  },
+  {
+    id: `language`,
+    zh: `語言與溝通`,
+    en: `Language`,
+    words: [
+      `advanced`, `answer`, `argue`, `ask`, `beginner`, `chat`, `communicate`,
+      `communication`, `elementary`, `email`, `grammar`, `intermediate`, `joke`,
+      `letter`, `mean`, `meaning`, `mention`, `message`, `pronounce`,
+      `pronunciation`, `question`, `say`, `sentence`, `shout`, `speak`, `talk`,
+      `tell`, `translate`, `translation`, `vocabulary`, `word`
+    ]
+  },
+  {
+    id: `feelings`,
+    zh: `個人感受、意見與經驗（形容詞）`,
+    en: `Personal Feelings, Opinions and Experiences`,
+    words: [
+      `able`, `afraid`, `alone`, `amazed`, `amazing`, `amusing`, `angry`, `annoyed`,
+      `anxious`, `ashamed`, `awesome`, `awful`, `bad`, `beautiful`, `better`, `bored`,
+      `boring`, `bossy`, `brave`, `brilliant`, `busy`, `calm`, `careful`,
+      `challenging`, `charming`, `cheerful`, `clear`, `clever`, `confident`,
+      `confused`, `confusing`, `cool`, `crazy`, `cruel`, `curious`, `cute`,
+      `delighted`, `depressed`, `different`, `difficult`, `disappointed`,
+      `disappointing`, `easy`, `embarrassed`, `embarrassing`, `enjoyable`,
+      `excellent`, `excited`, `exciting`, `famous`, `fantastic`, `favourite`, `fine`,
+      `fit`, `fond`, `free`, `frightened`, `frightening`, `friendly`, `funny`,
+      `generous`, `gentle`, `glad`, `good`, `great`, `guilty`, `happy`, `hard`,
+      `healthy`, `heavy`, `high`, `hungry`, `important`, `impressed`, `intelligent`,
+      `interested`, `interesting`, `jealous`, `keen`, `kind`, `lazy`, `lovely`,
+      `lucky`, `mad`, `married`, `miserable`, `modern`, `negative`, `nervous`, `nice`,
+      `noisy`, `normal`, `old`, `old-fashioned`, `ordinary`, `original`, `patient`,
+      `personal`, `pleasant`, `poor`, `positive`, `pretty`, `quick`, `quiet`, `ready`,
+      `real`, `realistic`, `reasonable`, `relaxed`, `reliable`, `relieved`, `rich`,
+      `right`, `rude`, `sad`, `satisfied`, `serious`, `slim`, `slow`, `small`,
+      `smart`, `soft`, `sorry`, `special`, `strange`, `strong`, `stupid`, `sure`,
+      `surprised`, `sweet`, `tall`, `terrible`, `tired`, `true`, `typical`, `unable`,
+      `unhappy`, `unusual`, `useful`, `well`, `wonderful`, `worried`, `wrong`,
+      `young`
+    ]
+  },
+  {
+    id: `buildings`,
+    zh: `場所：建築物`,
+    en: `Places: Buildings`,
+    words: [
+      `apartment block`, `apartment building`, `bank`, `bookshop`, `bookstore`,
+      `building`, `cafe / café`, `cafeteria`, `castle`, `cinema`, `clinic`, `club`,
+      `college`, `cottage`, `department store`, `disco`, `elevator`, `entrance`,
+      `exit`, `factory`, `flat`, `gallery`, `garage`, `grocery store`, `guest-house`,
+      `hospital`, `hotel`, `house`, `library`, `lift`, `mall (shopping)`, `museum`,
+      `office`, `palace`, `police station`, `post office`, `prison`,
+      `railway station`, `ruin`, `school`, `shop`, `sports centre`, `stadium`,
+      `supermarket`, `swimming pool`, `theatre`, `tourist information centre`,
+      `tower`, `university`
+    ]
+  },
+  {
+    id: `countryside`,
+    zh: `場所：鄉村與地形`,
+    en: `Places: Countryside`,
+    words: [
+      `area`, `bay`, `beach`, `campsite`, `canal`, `cliff`, `desert`, `earth`,
+      `farm`, `field`, `forest`, `harbour`, `hill`, `island`, `lake`, `land`,
+      `mountain`, `ocean`, `path`, `port`, `railway`, `rainforest`, `region`, `river`,
+      `rock`, `sand`, `scenery`, `sea`, `seaside`, `sky`, `stream`, `valley`,
+      `village`, `waterfall`, `wood`
+    ]
+  },
+  {
+    id: `town`,
+    zh: `場所：城鎮與城市`,
+    en: `Places: Town and City`,
+    words: [
+      `airport`, `apartment`, `booking office`, `bridge`, `building`, `bus station`,
+      `bus stop`, `car park`, `cash machine`, `cashpoint`, `city centre`, `corner`,
+      `crossing`, `crossroads`, `fountain`, `market`, `monument`, `motorway`, `park`,
+      `pavement`, `petrol station`, `playground`, `road`, `roundabout`, `route`,
+      `shopping centre`, `(shopping) mall`, `signpost`, `square`, `station`, `street`,
+      `subway`, `town`, `tunnel`, `turning`, `underground`, `zoo`
+    ]
+  },
+  {
+    id: `services`,
+    zh: `公共與生活服務`,
+    en: `Services`,
+    words: [
+      `bank`, `café`, `cafeteria`, `cinema`, `dentist`, `doctor`, `gallery`, `garage`,
+      `hairdresser`, `hotel`, `library`, `museum`, `post office`, `restaurant`,
+      `sports centre`, `swimming pool`, `theatre`, `tourist information centre`
+    ]
+  },
+  {
+    id: `shopping`,
+    zh: `購物與消費`,
+    en: `Shopping`,
+    words: [
+      `ad`, `advert`, `advertise`, `advertisement`, `assistant`, `bargain`, `bill`,
+      `book`, `buy`, `cash`, `cent`, `change`, `cheap`, `cheque`, `choose`,
+      `close (v)`, `closed`, `collect`, `complain`, `cost (n & v)`, `credit card`,
+      `customer`, `damaged`, `dear`, `department`, `deposit`, `dollar`, `euro`,
+      `exchange`, `expensive`, `for sale`, `go shopping`, `hire`, `inexpensive`,
+      `label`, `logo`, `luxury`, `mall`, `money`, `order`, `pay (for)`, `penny`,
+      `pound`, `price`, `reasonable`, `receipt`, `reduce`, `reduced`, `rent`,
+      `reserve`, `return`, `save`, `second-hand`, `sell`, `shop`, `shop assistant`,
+      `shopper`, `shopping`, `spend`, `store`, `supermarket`, `try on`
+    ]
+  },
+  {
+    id: `sport`,
+    zh: `運動項目`,
+    en: `Sport`,
+    words: [
+      `athlete`, `athletics`, `badminton`, `ball`, `baseball`, `basketball`, `bat`,
+      `bathing suit`, `beach`, `bicycle`, `bike`, `boat`, `boxing`, `catch (v)`,
+      `champion`, `championship`, `changing room`, `climb (v)`, `climbing`, `club`,
+      `coach (n)`, `compete`, `competition`, `competitor`, `contest`, `costume`,
+      `court`, `cricket`, `cycling`, `cyclist`, `dancing`, `diving`,
+      `enter (a competition)`, `extreme sports`, `(sports) facilities`, `fishing`,
+      `fitness`, `football`, `football player`, `game`, `goal`, `goalkeeper`, `golf`,
+      `gym`, `gymnastics`, `helmet`, `high`, `hit (v)`, `hockey`, `horse-riding`,
+      `ice hockey`, `ice skates`, `ice skating`, `instructor`, `jogging`, `join in`,
+      `jump`, `kick (v)`, `kit`, `league`, `locker (room)`, `long jump`, `luck`,
+      `match`, `member`, `motor-racing`, `net`, `pitch (n)`, `play (v)`, `point(s)`,
+      `practice (n)`, `practise (v)`, `prize`, `race`, `race track`, `racing`,
+      `racket`, `reserve (n)`, `rest (n & v)`, `ride (n & v)`, `rider`, `riding`,
+      `rugby`, `run (n & v)`, `running`, `sail (n & v)`, `sailing`, `score`, `sea`,
+      `season`, `shoot(ing)`, `shorts`, `skateboard`, `skating`, `skiing`,
+      `snowboard`, `snowboarding`, `soccer`, `sport(s)`, `sports centre`, `squash`,
+      `stadium`, `surf`, `surfboard`, `surfboarding`, `surfing`, `swim`, `swimming`,
+      `swimming pool`, `swimsuit`, `table tennis`, `take part`, `team`, `tennis`,
+      `tennis player`, `throw (v)`, `ticket`, `tired`, `track`, `tracksuit`,
+      `train(ing)`, `trainer(s)`, `versus / v`, `volleyball`, `walk (v)`,
+      `watch (v)`, `water skiing`, `win`, `workout`, `yoga`
+    ]
+  },
+  {
+    id: `nature`,
+    zh: `自然世界`,
+    en: `The Natural World`,
+    words: [
+      `air`, `animal`, `autumn`, `beach`, `bee`, `bird`, `branch`, `bush`,
+      `butterfly`, `cave`, `cliff`, `climate`, `coast`, `continent`, `country`,
+      `countryside`, `desert`, `dolphin`, `donkey`, `duck`, `earth`, `east`,
+      `elephant`, `environment`, `environmental`, `explore(r)`, `fall (Am Eng)`,
+      `farmland`, `field`, `fire`, `flood`, `flower`, `forest`, `freeze`, `fur`,
+      `giraffe`, `grass`, `grow`, `hill`, `hot`, `ice`, `island`, `jungle`,
+      `kangaroo`, `lake`, `land`, `leaf`, `lion`, `monkey`, `moon`, `mosquito`,
+      `mountain`, `mouse/mice`, `nature`, `north`, `parrot`, `penguin`, `planet`,
+      `plant`, `pollution`, `rabbit`, `rainforest`, `range`, `river`, `rock`, `sand`,
+      `scenery`, `sea`, `shark`, `sky`, `south`, `space`, `species`, `spring`, `star`,
+      `stone`, `summer`, `sun`, `sunrise`, `sunset`, `sunshine`, `tiger`, `tree`,
+      `valley`, `water`, `waterfall`, `waves`, `west`, `wild`, `wildlife`, `winter`,
+      `wood`, `wool`, `world`, `zebra`
+    ]
+  },
+  {
+    id: `time`,
+    zh: `時間與日期`,
+    en: `Time`,
+    words: [
+      `a.m. / p.m.`, `afternoon`, `ages (for ages)`, `appointment`, `approximately`,
+      `autumn`, `birthday`, `century`, `clock`, `daily`, `date`, `day`, `diary`,
+      `evening`, `half (past)`, `holidays`, `hour`, `January – December`, `meeting`,
+      `midnight`, `minute`, `moment`, `Monday – Sunday`, `month`, `monthly`,
+      `morning`, `night`, `noon`, `o’clock`, `past`, `quarter (past / to)`, `second`,
+      `spring`, `summer`, `time`, `today`, `tomorrow`, `tonight`, `week`, `weekday`,
+      `weekend`, `weekly`, `winter`, `working hours`, `year`, `yesterday`
+    ]
+  },
+  {
+    id: `travel`,
+    zh: `旅遊與交通`,
+    en: `Travel and Transport`,
+    words: [
+      `abroad`, `accommodation`, `(aero) / (air)plane`, `airline`, `airport`,
+      `ambulance`, `announcement`, `arrival`, `arrive`, `astronaut`, `at sea`,
+      `backpack`, `backpacker`, `backpacking`, `bag`, `baggage`, `bicycle / bike`,
+      `board (v)`, `boarding pass`, `boat`, `border`, `bridge`, `brochure`, `bus`,
+      `bus station`, `bus stop`, `(bus) service`, `by air`, `by land`, `by rail`,
+      `by road`, `by sea`, `cab`, `cabin`, `canal`, `capital city`, `car`,
+      `car alarm`, `car park (Am Eng)`, `case`, `catch (v)`, `change (v)`,
+      `charter`, `check in (v)`, `check-in (n)`, `check out (v)`, `coach`, `confirm`,
+      `country`, `crossing`, `crossroads`, `currency`, `customs`, `cycle (n & v)`,
+      `cyclist`, `delay`, `delayed`, `deliver`, `depart`, `departure`, `destination`,
+      `direction`, `document(s)`, `dollar`, `double room`, `drive`, `driver`,
+      `driving/driver’s licence`, `due`, `duty-free`, `embassy`, `euro`,
+      `exchange rate`, `facilities`, `far`, `fare`, `ferry`, `flight`, `fly`,
+      `foreign`, `fuel`, `garage`, `gas / gas station`, `gate`, `guest`, `guide`,
+      `guidebook`, `handlebars`, `harbour`, `helicopter`, `hitchhike`, `hotel`,
+      `immigration`, `jet`, `journey`, `land (v)`, `leave`, `left`, `light`, `lorry`,
+      `luggage`, `machine`, `map`, `mechanic`, `mirror`, `miss`, `motorbike`,
+      `motorway`, `move`, `nationality`, `oil`, `on board`, `on business`, `on foot`,
+      `on holiday`, `on time`, `on vacation`, `operator`, `overnight`, `park (v)`,
+      `parking lot`, `parking space`, `passenger`, `passport`, `path`, `petrol`,
+      `petrol station`, `pilot`, `platform`, `public transport`, `rail(road)`,
+      `railway`, `reception`, `repair (v)`, `reservation`, `reserve`,
+      `return (n & v)`, `ride`, `road sign`, `rocket`, `roundabout`, `route`,
+      `sail (v)`, `scooter`, `ship`, `sightseeing`, `signpost`, `single room`,
+      `spaceship`, `speed`, `subway`, `suitcase`, `take off`, `taxi`, `tour (n & v)`,
+      `tour guide`, `tourist`, `tourist information centre`, `traffic`,
+      `traffic jam`, `traffic lights`, `train`, `tram`, `transfer`, `translate`,
+      `translation`, `transport`, `travel`, `trip`, `tunnel`, `tyre/tire`,
+      `underground`, `underground train`, `vehicle`, `visa`, `visitor`,
+      `waiting room`, `way`, `wheel`, `window`, `windscreen`
+    ]
+  },
+  {
+    id: `weather`,
+    zh: `天氣與氣候`,
+    en: `Weather`,
+    words: [
+      `blow`, `breeze`, `centigrade`, `cloud`, `cloudy`, `cold`, `cool`, `degrees`,
+      `dry`, `fog`, `foggy`, `forecast`, `freezing`, `frozen`, `gale`, `get wet`,
+      `heat`, `hot`, `humid`, `ice`, `icy`, `lightning`, `mild`, `rain`, `shower`,
+      `snow`, `snowfall`, `storm`, `sun`, `sunny`, `sunshine`, `temperature`,
+      `thunder(storm)`, `warm`, `weather`, `wet`, `wind`, `windy`
+    ]
+  },
+  {
+    id: `work`,
+    zh: `工作與職業`,
+    en: `Work and Jobs`,
+    words: [
+      `actor`, `actress`, `application`, `apply`, `architect`, `army`, `artist`,
+      `assistant`, `astronaut`, `athlete`, `babysitter`, `banker`, `barber`, `boss`,
+      `break (n)`, `businessman`, `businesswoman`, `butcher`, `cameraman`,
+      `candidate`, `canteen`, `captain`, `career`, `chef`, `chemist`, `cleaner`,
+      `colleague`, `company`, `computer`, `(computer) programmer`, `conference`,
+      `contract`, `cook`, `crew`, `customs officer`, `CV`, `dancer`, `dentist`,
+      `department`, `designer`, `desk`, `detective`, `diary`, `diploma`, `director`,
+      `diver`, `doctor`, `earn`, `email`, `employ (v)`, `employee`, `employer`,
+      `employment`, `engineer`, `explorer`, `factory`, `farm`, `farmer`,
+      `film star`, `firefighter`, `football player / footballer`, `full time`,
+      `goalkeeper`, `guard`, `guest`, `guide`, `hairdresser`, `housewife`,
+      `housework`, `instructions`, `instructor`, `job`, `journalist`, `judge`,
+      `king`, `laboratory`, `lawyer`, `lecturer`, `letter`, `librarian`, `manager`,
+      `mechanic`, `meeting`, `message`, `model`, `musician`, `novelist`, `nurse`,
+      `occupation`, `office`, `officer (e.g. prison/police)`, `out of work`, `owner`,
+      `painter`, `part time`, `photographer`, `pilot`, `poet`, `police officer`,
+      `policeman`, `policewoman`, `politician`, `porter`, `postman`, `president`,
+      `profession`, `professional`, `professor`, `publisher`, `qualification`,
+      `queen`, `quit`, `receptionist`, `reporter`, `retire`, `retirement`, `sailor`,
+      `salary`, `sales assistant`, `salesman`, `saleswoman`, `scientist`, `secretary`,
+      `security guard`, `shop assistant`, `shopper`, `singer`, `soldier`, `staff`,
+      `student`, `taxi driver`, `teacher`, `tennis player`, `tour guide`, `trade`,
+      `travel agent`, `unemployed`, `uniform`, `volunteer (n)`, `wage(s)`,
+      `waiter/waitress`, `work`, `worker`
+    ]
+  }
+];
+
+// Build lookup structures
+const DICT_MAP = {};
+RAW_DICT.trim().split('\n').forEach(function (line) {
+  const parts = line.split('|');
+  if (parts.length >= 2) {
+    const w = parts[0].trim();
+    const zh = parts.slice(1).join('|').trim();
+    DICT_MAP[w] = zh;
+  }
+});
+
+// Build unique word index across all topics so status stays synchronized
+const WORD_TOPICS_MAP = {};
+const ALL_UNIQUE_WORDS = [];
+RAW_TOPICS.forEach(function (topic) {
+  topic.words.forEach(function (word) {
+    if (!WORD_TOPICS_MAP[word]) {
+      WORD_TOPICS_MAP[word] = [];
+      ALL_UNIQUE_WORDS.push(word);
+    }
+    if (WORD_TOPICS_MAP[word].indexOf(topic.id) === -1) {
+      WORD_TOPICS_MAP[word].push(topic.id);
+    }
+  });
+});
+
+// Application State
+let appState = {
+  version: 1,
+  updatedAt: null,
+  activeMode: 'topics',
+  selectedTopicId: 'clothes',
+  statuses: {}
+};
+
+// UI Filter & Local File Handle State
+let uiState = {
+  topicSearch: '',
+  topicStatusFilter: 'all',
+  reviewSearch: '',
+  reviewTopicFilter: 'all',
+  reviewSubmode: 'list',
+  flashcardIndex: 0,
+  flashcardFlipped: false,
+  maskChinese: false,
+  peekedWords: {}
+};
+
+let boundFileHandle = null;
+let saveQueue = Promise.resolve();
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getWordZh(word) {
+  return DICT_MAP[word] || `（請參考 PET 字表）`;
+}
+
+function getTopicById(id) {
+  for (let i = 0; i < RAW_TOPICS.length; i++) {
+    if (RAW_TOPICS[i].id === id) return RAW_TOPICS[i];
+  }
+  return RAW_TOPICS[0];
+}
+
+function formatTime(isoStr) {
+  if (!isoStr) return '';
+  const d = new Date(isoStr);
+  if (isNaN(d.getTime())) return '';
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  const ss = String(d.getSeconds()).padStart(2, '0');
+  return `${hh}:${mm}:${ss}`;
+}
+
+function showNotice(msg) {
+  const el = document.getElementById('fs-notice');
+  if (!el) return;
+  el.innerHTML = `<span>${escapeHtml(msg)}</span><button type="button" class="btn btn-subtle" onclick="hideNotice()">關閉提示</button>`;
+  el.style.display = 'flex';
+}
+
+function hideNotice() {
+  const el = document.getElementById('fs-notice');
+  if (el) el.style.display = 'none';
+}
+
+// Auto-save mechanism: Browser storage (notebookAppApi) + bound single local FileSystemFileHandle
+function persistState() {
+  appState.updatedAt = new Date().toISOString();
+  const snapshot = JSON.parse(JSON.stringify(appState));
+
+  saveQueue = saveQueue.then(async function () {
+    const browserBadge = document.getElementById('browser-save-badge');
+    const fileBadge = document.getElementById('file-bind-badge');
+    const tsEl = document.getElementById('sync-timestamp');
+
+    // 1. Auto-save to browser/notebook storage via shim API
+    try {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        await window.notebookAppApi.setAppState(snapshot);
+        if (browserBadge) {
+          browserBadge.textContent = `瀏覽器空間：已自動儲存`;
+          browserBadge.className = 'status-badge';
+        }
+      }
+    } catch (err) {
+      if (browserBadge) {
+        browserBadge.textContent = `瀏覽器空間：儲存受限`;
+        browserBadge.className = 'status-badge is-error';
+      }
+    }
+
+    // 2. Auto-write to bound local progress file if linked
+    if (boundFileHandle) {
+      try {
+        if (typeof boundFileHandle.queryPermission === 'function') {
+          let perm = await boundFileHandle.queryPermission({ mode: 'readwrite' });
+          if (perm !== 'granted' && typeof boundFileHandle.requestPermission === 'function') {
+            perm = await boundFileHandle.requestPermission({ mode: 'readwrite' });
+          }
+          if (perm !== 'granted') {
+            throw new Error('未取得檔案寫入權限');
+          }
+        }
+        const writable = await boundFileHandle.createWritable();
+        await writable.write(JSON.stringify(snapshot, null, 2));
+        await writable.close();
+        if (fileBadge) {
+          fileBadge.textContent = `本機進度檔：已同步 ${boundFileHandle.name}`;
+          fileBadge.className = 'status-badge is-bound';
+        }
+      } catch (fileErr) {
+        if (fileBadge) {
+          fileBadge.textContent = `本機進度檔：寫入失敗（請重新綁定）`;
+          fileBadge.className = 'status-badge is-error';
+        }
+        showNotice(`無法自動寫入本機檔案「${boundFileHandle.name}」：${fileErr.message || '權限不足'}。瀏覽器空間仍已自動備份您的進度。`);
+      }
+    }
+
+    if (tsEl) {
+      tsEl.textContent = `最後自動存檔：${formatTime(snapshot.updatedAt)}`;
+    }
+  });
+
+  return saveQueue;
+}
+
+// Local Progress File Binding (File System Access API)
+async function bindExistingProgressFile() {
+  hideNotice();
+  if (typeof window.showOpenFilePicker !== 'function') {
+    showNotice(`此瀏覽器或預覽視窗環境不支援本機檔案存取機制（File System Access API）。您的學習進度仍會自動儲存於瀏覽器空間；若需使用單一本機進度檔，請以桌面版 Chrome 或 Edge 開啟此網頁。`);
+    return;
+  }
+  try {
+    const handles = await window.showOpenFilePicker({
+      types: [{
+        description: `PET 單字進度檔 (JSON)`,
+        accept: { 'application/json': ['.json'] }
+      }],
+      multiple: false
+    });
+    if (!handles || !handles.length) return;
+    const handle = handles[0];
+    const file = await handle.getFile();
+    const rawText = await file.text();
+    let parsed = null;
+    if (rawText.trim()) {
+      parsed = JSON.parse(rawText);
+    }
+    if (parsed && typeof parsed === 'object' && parsed.statuses && typeof parsed.statuses === 'object') {
+      appState.statuses = {};
+      Object.keys(parsed.statuses).forEach(function (k) {
+        const val = parsed.statuses[k];
+        if (val === 'known' || val === 'unfamiliar') {
+          appState.statuses[k] = val;
+        }
+      });
+      if (parsed.selectedTopicId) {
+        appState.selectedTopicId = parsed.selectedTopicId;
+      }
+    } else if (rawText.trim()) {
+      showNotice(`選取的檔案格式非 PET 單字進度檔（缺少 statuses 欄位），請選擇正確的進度檔或建立新檔案。`);
+      return;
+    }
+
+    boundFileHandle = handle;
+    updateFileBindUI();
+    await persistState();
+    renderAll();
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    showNotice(`開啟本機進度檔失敗：${err && err.message ? err.message : '操作受瀏覽器安全限制阻擋'}`);
+  }
+}
+
+async function createAndBindProgressFile() {
+  hideNotice();
+  if (typeof window.showSaveFilePicker !== 'function') {
+    showNotice(`此瀏覽器或預覽視窗環境不支援本機檔案存取機制（File System Access API）。您的學習進度仍會自動儲存於瀏覽器空間；若需綁定本機進度檔，請以桌面版 Chrome 或 Edge 開啟。`);
+    return;
+  }
+  try {
+    const handle = await window.showSaveFilePicker({
+      suggestedName: `pet-b1-vocab-progress.json`,
+      types: [{
+        description: `PET 單字進度檔 (JSON)`,
+        accept: { 'application/json': ['.json'] }
+      }]
+    });
+    if (!handle) return;
+    boundFileHandle = handle;
+    updateFileBindUI();
+    await persistState();
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    showNotice(`建立本機進度檔失敗：${err && err.message ? err.message : '操作受瀏覽器安全限制阻擋'}`);
+  }
+}
+
+function unbindProgressFile() {
+  boundFileHandle = null;
+  updateFileBindUI();
+}
+
+function updateFileBindUI() {
+  const fileBadge = document.getElementById('file-bind-badge');
+  const unbindBtn = document.getElementById('btn-unbind-file');
+  if (boundFileHandle) {
+    if (fileBadge) {
+      fileBadge.textContent = `本機進度檔：已綁定 ${boundFileHandle.name}`;
+      fileBadge.className = 'status-badge is-bound';
+    }
+    if (unbindBtn) unbindBtn.style.display = 'inline-flex';
+  } else {
+    if (fileBadge) {
+      fileBadge.textContent = `本機進度檔：未綁定`;
+      fileBadge.className = 'status-badge';
+    }
+    if (unbindBtn) unbindBtn.style.display = 'none';
+  }
+}
+
+// Word Status Mutations
+function toggleWordStatus(word, targetStatus) {
+  const current = appState.statuses[word];
+  if (current === targetStatus) {
+    delete appState.statuses[word];
+  } else {
+    appState.statuses[word] = targetStatus;
+  }
+  renderAll();
+  persistState();
+}
+
+function markWordKnownFromReview(word) {
+  appState.statuses[word] = 'known';
+  uiState.flashcardFlipped = false;
+  renderAll();
+  persistState();
+}
+
+function clearWordFromReview(word) {
+  delete appState.statuses[word];
+  uiState.flashcardFlipped = false;
+  renderAll();
+  persistState();
+}
+
+function markCurrentTopicKnown() {
+  const topic = getTopicById(appState.selectedTopicId);
+  topic.words.forEach(function (w) {
+    appState.statuses[w] = 'known';
+  });
+  renderAll();
+  persistState();
+}
+
+function handleResetTopic(btn) {
+  if (!btn) return;
+  if (btn.dataset.armed !== 'true') {
+    btn.dataset.armed = 'true';
+    btn.textContent = `再次點擊確認清除本主題`;
+    btn.classList.add('btn-danger-outline');
+    setTimeout(function () {
+      if (btn.dataset.armed === 'true') {
+        btn.dataset.armed = 'false';
+        btn.textContent = `清除本主題標記`;
+        btn.classList.remove('btn-danger-outline');
+      }
+    }, 3500);
+    return;
+  }
+  btn.dataset.armed = 'false';
+  btn.textContent = `清除本主題標記`;
+  btn.classList.remove('btn-danger-outline');
+
+  const topic = getTopicById(appState.selectedTopicId);
+  topic.words.forEach(function (w) {
+    delete appState.statuses[w];
+  });
+  renderAll();
+  persistState();
+}
+
+function handleResetAll(btn) {
+  if (!btn) return;
+  if (btn.dataset.armed !== 'true') {
+    btn.dataset.armed = 'true';
+    btn.textContent = `再次點擊確認重設全部`;
+    btn.classList.add('btn-danger-outline');
+    setTimeout(function () {
+      if (btn.dataset.armed === 'true') {
+        btn.dataset.armed = 'false';
+        btn.textContent = `重設全部進度`;
+        btn.classList.remove('btn-danger-outline');
+      }
+    }, 3500);
+    return;
+  }
+  btn.dataset.armed = 'false';
+  btn.textContent = `重設全部進度`;
+  btn.classList.remove('btn-danger-outline');
+
+  appState.statuses = {};
+  uiState.flashcardIndex = 0;
+  uiState.flashcardFlipped = false;
+  renderAll();
+  persistState();
+}
+
+// Navigation & Filters
+function switchMode(mode) {
+  appState.activeMode = mode === 'review' ? 'review' : 'topics';
+  renderModeTabs();
+  renderCurrentView();
+  persistState();
+}
+
+function selectTopic(topicId) {
+  appState.selectedTopicId = topicId;
+  const resetBtn = document.getElementById('btn-reset-topic');
+  if (resetBtn) {
+    resetBtn.dataset.armed = 'false';
+    resetBtn.textContent = `清除本主題標記`;
+    resetBtn.classList.remove('btn-danger-outline');
+  }
+  renderSidebar();
+  renderTopicWords();
+  persistState();
+}
+
+function onTopicSearch(val) {
+  uiState.topicSearch = val;
+  renderTopicWords();
+}
+
+function onTopicStatusFilter(val) {
+  uiState.topicStatusFilter = val;
+  renderTopicWords();
+}
+
+function onReviewSearch(val) {
+  uiState.reviewSearch = val;
+  uiState.flashcardIndex = 0;
+  uiState.flashcardFlipped = false;
+  renderReviewView();
+}
+
+function onReviewTopicFilter(val) {
+  uiState.reviewTopicFilter = val;
+  uiState.flashcardIndex = 0;
+  uiState.flashcardFlipped = false;
+  renderReviewView();
+}
+
+function setReviewSubmode(submode) {
+  uiState.reviewSubmode = submode === 'flashcard' ? 'flashcard' : 'list';
+  uiState.flashcardIndex = 0;
+  uiState.flashcardFlipped = false;
+  renderReviewView();
+}
+
+function toggleMaskMode() {
+  uiState.maskChinese = !uiState.maskChinese;
+  uiState.peekedWords = {};
+  renderAll();
+}
+
+function peekWord(word) {
+  uiState.peekedWords[word] = true;
+  renderCurrentView();
+}
+
+function speakWord(word) {
+  if (typeof window.speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') {
+    return;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    const cleaned = word.replace(/\([^)]*\)/g, '').replace(/\//g, ' ').trim();
+    const utter = new SpeechSynthesisUtterance(cleaned);
+    utter.lang = 'en-GB';
+    utter.rate = 0.92;
+    window.speechSynthesis.speak(utter);
+  } catch (e) {
+    // Ignore speech synthesis errors
+  }
+}
+
+// Flashcard controls
+function flipFlashcard() {
+  uiState.flashcardFlipped = !uiState.flashcardFlipped;
+  renderReviewView();
+}
+
+function moveFlashcard(delta, total) {
+  if (total <= 0) return;
+  uiState.flashcardIndex = (uiState.flashcardIndex + delta + total) % total;
+  uiState.flashcardFlipped = false;
+  renderReviewView();
+}
+
+// Rendering Functions
+function renderKPIs() {
+  let knownCount = 0;
+  let unfamiliarCount = 0;
+  const total = ALL_UNIQUE_WORDS.length;
+
+  ALL_UNIQUE_WORDS.forEach(function (w) {
+    const st = appState.statuses[w];
+    if (st === 'known') knownCount++;
+    else if (st === 'unfamiliar') unfamiliarCount++;
+  });
+
+  const unmarkedCount = total - knownCount - unfamiliarCount;
+  const pct = total > 0 ? Math.round((knownCount / total) * 100) : 0;
+  const unfamiliarPct = total > 0 ? Math.round((unfamiliarCount / total) * 100) : 0;
+
+  const pctEl = document.getElementById('kpi-percent');
+  const ratioEl = document.getElementById('kpi-ratio');
+  const knownEl = document.getElementById('kpi-known');
+  const unfamEl = document.getElementById('kpi-unfamiliar');
+  const unmarkEl = document.getElementById('kpi-unmarked');
+  const barKnown = document.getElementById('kpi-bar-known');
+  const barUnfam = document.getElementById('kpi-bar-unfamiliar');
+  const badge = document.getElementById('review-badge');
+
+  if (pctEl) pctEl.textContent = `${pct}%`;
+  if (ratioEl) ratioEl.textContent = `${knownCount} / ${total} 個獨立單字`;
+  if (knownEl) knownEl.textContent = String(knownCount);
+  if (unfamEl) unfamEl.textContent = String(unfamiliarCount);
+  if (unmarkEl) unmarkEl.textContent = String(unmarkedCount);
+  if (barKnown) barKnown.style.width = `${pct}%`;
+  if (barUnfam) barUnfam.style.width = `${unfamiliarPct}%`;
+  if (badge) {
+    badge.textContent = String(unfamiliarCount);
+    badge.className = unfamiliarCount > 0 ? 'tab-count has-items' : 'tab-count';
+  }
+}
+
+function renderModeTabs() {
+  const isReview = appState.activeMode === 'review';
+  const tabTopics = document.getElementById('tab-topics');
+  const tabReview = document.getElementById('tab-review');
+  const viewTopics = document.getElementById('view-topics');
+  const viewReview = document.getElementById('view-review');
+
+  if (tabTopics) {
+    tabTopics.classList.toggle('is-active', !isReview);
+    tabTopics.setAttribute('aria-selected', !isReview ? 'true' : 'false');
+  }
+  if (tabReview) {
+    tabReview.classList.toggle('is-active', isReview);
+    tabReview.setAttribute('aria-selected', isReview ? 'true' : 'false');
+  }
+  if (viewTopics) viewTopics.style.display = isReview ? 'none' : 'grid';
+  if (viewReview) viewReview.style.display = isReview ? 'flex' : 'none';
+}
+
+function renderSidebar() {
+  const listEl = document.getElementById('topic-list');
+  const mobileSel = document.getElementById('mobile-topic-select');
+  if (!listEl || !mobileSel) return;
+
+  let listHtml = '';
+  let selectHtml = '';
+
+  RAW_TOPICS.forEach(function (t) {
+    let known = 0;
+    let unfamiliar = 0;
+    const total = t.words.length;
+    t.words.forEach(function (w) {
+      const st = appState.statuses[w];
+      if (st === 'known') known++;
+      else if (st === 'unfamiliar') unfamiliar++;
+    });
+    const knownPct = total > 0 ? (known / total) * 100 : 0;
+    const unfamPct = total > 0 ? (unfamiliar / total) * 100 : 0;
+    const isActive = t.id === appState.selectedTopicId;
+
+    listHtml += `
+      <li>
+        <button type="button" class="topic-btn ${isActive ? 'is-active' : ''}" onclick="selectTopic('${escapeHtml(t.id)}')">
+          <span class="topic-btn-top">
+            <span class="topic-zh">${escapeHtml(t.zh)}</span>
+            <span class="topic-stat">${known}/${total}</span>
+          </span>
+          <span class="topic-en">${escapeHtml(t.en)}</span>
+          <span class="topic-mini-bar" aria-hidden="true">
+            <span class="progress-fill-known" style="width: ${knownPct.toFixed(1)}%;"></span>
+            <span class="progress-fill-unfamiliar" style="width: ${unfamPct.toFixed(1)}%;"></span>
+          </span>
+        </button>
+      </li>
+    `;
+
+    selectHtml += `<option value="${escapeHtml(t.id)}" ${isActive ? 'selected' : ''}>${escapeHtml(t.zh)} (${known}/${total})</option>`;
+  });
+
+  listEl.innerHTML = listHtml;
+  mobileSel.innerHTML = selectHtml;
+}
+
+function renderMaskButtons() {
+  const text = uiState.maskChinese ? `顯示中文釋義` : `隱藏中文釋義（自測）`;
+  const btnT = document.getElementById('btn-mask-topics');
+  const btnR = document.getElementById('btn-mask-review');
+  if (btnT) {
+    btnT.textContent = text;
+    btnT.classList.toggle('btn-primary', uiState.maskChinese);
+  }
+  if (btnR) {
+    btnR.textContent = text;
+    btnR.classList.toggle('btn-primary', uiState.maskChinese);
+  }
+}
+
+function renderTopicWords() {
+  const topic = getTopicById(appState.selectedTopicId);
+  const titleEl = document.getElementById('current-topic-title');
+  const subEl = document.getElementById('current-topic-sub');
+  const listEl = document.getElementById('topic-word-list');
+  if (!titleEl || !subEl || !listEl) return;
+
+  let known = 0;
+  let unfamiliar = 0;
+  topic.words.forEach(function (w) {
+    const st = appState.statuses[w];
+    if (st === 'known') known++;
+    else if (st === 'unfamiliar') unfamiliar++;
+  });
+  const unmarked = topic.words.length - known - unfamiliar;
+
+  titleEl.innerHTML = `<strong>${escapeHtml(topic.zh)}</strong> · ${escapeHtml(topic.en)}`;
+  subEl.textContent = `共 ${topic.words.length} 個單字 · 已熟悉 ${known} · 不熟 ${unfamiliar} · 未標記 ${unmarked}`;
+
+  const q = uiState.topicSearch.trim().toLowerCase();
+  const statusFilter = uiState.topicStatusFilter;
+
+  const filtered = topic.words.filter(function (word) {
+    const st = appState.statuses[word] || 'unmarked';
+    if (statusFilter !== 'all' && st !== statusFilter) return false;
+    if (q) {
+      const zh = getWordZh(word).toLowerCase();
+      if (word.toLowerCase().indexOf(q) === -1 && zh.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `
+      <div class="empty-state">
+        <p class="empty-title">沒有符合目前篩選條件的單字</p>
+        <p class="empty-desc">請清除搜尋關鍵字或切換狀態篩選條件，以檢視「${escapeHtml(topic.zh)}」主題的單字。</p>
+      </div>
+    `;
+    return;
+  }
+
+  let html = '';
+  filtered.forEach(function (word) {
+    const st = appState.statuses[word] || '';
+    const zh = getWordZh(word);
+    const isMasked = uiState.maskChinese && !uiState.peekedWords[word];
+    const encodedWord = encodeURIComponent(word);
+
+    const rowCls = st === 'known' ? 'status-known' : (st === 'unfamiliar' ? 'status-unfamiliar' : '');
+
+    html += `
+      <div class="word-row ${rowCls}">
+        <div class="word-main">
+          <div class="word-head">
+            <span class="word-en">${escapeHtml(word)}</span>
+            <button type="button" class="speak-btn" title="朗讀單字" aria-label="朗讀 ${escapeHtml(word)}" onclick="speakWord(decodeURIComponent('${encodedWord}'))">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            </button>
+          </div>
+          ${isMasked
+            ? `<div class="word-zh is-masked"><button type="button" class="peek-btn" onclick="peekWord(decodeURIComponent('${encodedWord}'))">點擊查看釋義</button></div>`
+            : `<div class="word-zh">${escapeHtml(zh)}</div>`
+          }
+        </div>
+        <div class="word-controls">
+          <button type="button" class="mark-btn ${st === 'known' ? 'is-known-active' : ''}" onclick="toggleWordStatus(decodeURIComponent('${encodedWord}'), 'known')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            已熟悉
+          </button>
+          <button type="button" class="mark-btn ${st === 'unfamiliar' ? 'is-unfamiliar-active' : ''}" onclick="toggleWordStatus(decodeURIComponent('${encodedWord}'), 'unfamiliar')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            不熟
+          </button>
+        </div>
+      </div>
+    `;
+  });
+
+  listEl.innerHTML = html;
+}
+
+function renderReviewView() {
+  const container = document.getElementById('review-content');
+  const topicFilterEl = document.getElementById('review-topic-filter');
+  const toolbarEl = document.getElementById('review-toolbar');
+  const btnList = document.getElementById('btn-review-mode-list');
+  const btnCard = document.getElementById('btn-review-mode-card');
+  if (!container || !topicFilterEl) return;
+
+  if (btnList && btnCard) {
+    btnList.classList.toggle('btn-primary', uiState.reviewSubmode === 'list');
+    btnCard.classList.toggle('btn-primary', uiState.reviewSubmode === 'flashcard');
+  }
+
+  // Collect all unfamiliar words
+  const allUnfamiliar = ALL_UNIQUE_WORDS.filter(function (w) {
+    return appState.statuses[w] === 'unfamiliar';
+  });
+
+  // Update review topic dropdown options with counts
+  const currentTopicVal = uiState.reviewTopicFilter;
+  let optHtml = `<option value="all">全部主題 (${allUnfamiliar.length})</option>`;
+  RAW_TOPICS.forEach(function (t) {
+    let cnt = 0;
+    allUnfamiliar.forEach(function (w) {
+      if (WORD_TOPICS_MAP[w] && WORD_TOPICS_MAP[w].indexOf(t.id) !== -1) cnt++;
+    });
+    if (cnt > 0) {
+      optHtml += `<option value="${escapeHtml(t.id)}" ${currentTopicVal === t.id ? 'selected' : ''}>${escapeHtml(t.zh)} (${cnt})</option>`;
+    }
+  });
+  topicFilterEl.innerHTML = optHtml;
+  if (currentTopicVal !== 'all') {
+    const stillExists = RAW_TOPICS.some(function (t) {
+      return t.id === currentTopicVal && allUnfamiliar.some(function (w) {
+        return WORD_TOPICS_MAP[w] && WORD_TOPICS_MAP[w].indexOf(t.id) !== -1;
+      });
+    });
+    if (!stillExists) {
+      uiState.reviewTopicFilter = 'all';
+      topicFilterEl.value = 'all';
+    }
+  }
+
+  if (allUnfamiliar.length === 0) {
+    if (toolbarEl) toolbarEl.style.display = 'none';
+    container.innerHTML = `
+      <div class="empty-state">
+        <p class="empty-title">目前沒有標記為「不熟」的單字</p>
+        <p class="empty-desc">當您在主題字表中遇到需要加強記憶的單字，點擊「不熟」後，系統會自動集結於此處方便您下次集中複習。</p>
+        <button type="button" class="btn btn-primary" onclick="switchMode('topics')">前往主題字表開始背誦</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (toolbarEl) toolbarEl.style.display = 'grid';
+
+  const q = uiState.reviewSearch.trim().toLowerCase();
+  const tf = uiState.reviewTopicFilter;
+  const filtered = allUnfamiliar.filter(function (w) {
+    if (tf !== 'all') {
+      if (!WORD_TOPICS_MAP[w] || WORD_TOPICS_MAP[w].indexOf(tf) === -1) return false;
+    }
+    if (q) {
+      const zh = getWordZh(w).toLowerCase();
+      if (w.toLowerCase().indexOf(q) === -1 && zh.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <p class="empty-title">找不到符合條件的不熟單字</p>
+        <p class="empty-desc">請嘗試更改搜尋文字或切換主題篩選。</p>
+      </div>
+    `;
+    return;
+  }
+
+  // Submode A: Flashcard Focus Mode
+  if (uiState.reviewSubmode === 'flashcard') {
+    if (uiState.flashcardIndex >= filtered.length) {
+      uiState.flashcardIndex = 0;
+    }
+    const word = filtered[uiState.flashcardIndex];
+    const zh = getWordZh(word);
+    const encodedWord = encodeURIComponent(word);
+    const topicNames = (WORD_TOPICS_MAP[word] || []).map(function (tid) {
+      return getTopicById(tid).zh;
+    });
+
+    container.innerHTML = `
+      <div class="flashcard-stage">
+        <div class="label">第 ${uiState.flashcardIndex + 1} / ${filtered.length} 張不熟單字卡</div>
+        <div class="flashcard-box">
+          <div class="word-tags">
+            ${topicNames.map(function (tn) { return `<span class="topic-tag">${escapeHtml(tn)}</span>`; }).join('')}
+          </div>
+          <div class="flashcard-word">${escapeHtml(word)}</div>
+          <button type="button" class="speak-btn" title="朗讀單字" aria-label="朗讀 ${escapeHtml(word)}" onclick="speakWord(decodeURIComponent('${encodedWord}'))">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+          </button>
+          ${uiState.flashcardFlipped
+            ? `<div class="flashcard-meaning">${escapeHtml(zh)}</div>`
+            : `<button type="button" class="btn" onclick="flipFlashcard()">顯示中文釋義</button>`
+          }
+        </div>
+        <div class="flashcard-actions">
+          <button type="button" class="btn" onclick="moveFlashcard(-1, ${filtered.length})">← 上一個</button>
+          <button type="button" class="btn btn-primary" onclick="markWordKnownFromReview(decodeURIComponent('${encodedWord}'))">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            已背熟，移出複習清單
+          </button>
+          <button type="button" class="btn" onclick="moveFlashcard(1, ${filtered.length})">仍不熟，下一個 →</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // Submode B: Review List Mode
+  let html = '<div class="word-list">';
+  filtered.forEach(function (word) {
+    const zh = getWordZh(word);
+    const encodedWord = encodeURIComponent(word);
+    const isMasked = uiState.maskChinese && !uiState.peekedWords[word];
+    const topicNames = (WORD_TOPICS_MAP[word] || []).map(function (tid) {
+      return getTopicById(tid).zh;
+    });
+
+    html += `
+      <div class="word-row status-unfamiliar">
+        <div class="word-main">
+          <div class="word-head">
+            <span class="word-en">${escapeHtml(word)}</span>
+            <button type="button" class="speak-btn" title="朗讀單字" aria-label="朗讀 ${escapeHtml(word)}" onclick="speakWord(decodeURIComponent('${encodedWord}'))">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            </button>
+          </div>
+          ${isMasked
+            ? `<div class="word-zh is-masked"><button type="button" class="peek-btn" onclick="peekWord(decodeURIComponent('${encodedWord}'))">點擊查看釋義</button></div>`
+            : `<div class="word-zh">${escapeHtml(zh)}</div>`
+          }
+          <div class="word-tags">
+            ${topicNames.map(function (tn) { return `<span class="topic-tag">${escapeHtml(tn)}</span>`; }).join('')}
+          </div>
+        </div>
+        <div class="word-controls">
+          <button type="button" class="mark-btn is-known-active" onclick="markWordKnownFromReview(decodeURIComponent('${encodedWord}'))">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            改為已熟悉
+          </button>
+          <button type="button" class="mark-btn" onclick="clearWordFromReview(decodeURIComponent('${encodedWord}'))">
+            取消標記
+          </button>
+        </div>
+      </div>
+    `;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function renderCurrentView() {
+  renderMaskButtons();
+  if (appState.activeMode === 'review') {
+    renderReviewView();
+  } else {
+    renderTopicWords();
+  }
+}
+
+function renderAll() {
+  renderKPIs();
+  renderModeTabs();
+  renderSidebar();
+  renderCurrentView();
+}
+
+// App Initialization & State Restoration
+async function initApp() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && typeof saved === 'object') {
+        if (saved.statuses && typeof saved.statuses === 'object') {
+          appState.statuses = saved.statuses;
+        }
+        if (saved.selectedTopicId) {
+          appState.selectedTopicId = saved.selectedTopicId;
+        }
+        if (saved.activeMode === 'review' || saved.activeMode === 'topics') {
+          appState.activeMode = saved.activeMode;
+        }
+        if (saved.updatedAt) {
+          appState.updatedAt = saved.updatedAt;
+          const tsEl = document.getElementById('sync-timestamp');
+          if (tsEl) {
+            tsEl.textContent = `已接續上次學習狀態（存檔時間 ${formatTime(saved.updatedAt)}）`;
+          }
+        }
+      }
+    }
+  } catch (e) {
+    // Graceful fallback if getAppState is unavailable
+  }
+
+  updateFileBindUI();
+  renderAll();
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
+</script>
+</body>
+</html>
