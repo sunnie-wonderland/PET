@@ -992,7 +992,6 @@ button, input, select, textarea { font-family: inherit; }
   </footer>
 </div>
 
-<api-shim></api-shim>
 
 <script>
 // 1. Complete PET B1 Vocabulary Dictionary (Word -> Traditional Chinese meaning)
@@ -3132,7 +3131,9 @@ function hideNotice() {
   if (el) el.style.display = 'none';
 }
 
-// Auto-save mechanism: Browser storage (notebookAppApi) + bound single local FileSystemFileHandle
+const STORAGE_KEY = 'pet_b1_vocab_progress_v1';
+
+// Auto-save mechanism: Browser storage (notebookAppApi + localStorage fallback) + bound single local FileSystemFileHandle
 function persistState() {
   appState.updatedAt = new Date().toISOString();
   const snapshot = JSON.parse(JSON.stringify(appState));
@@ -3142,14 +3143,16 @@ function persistState() {
     const fileBadge = document.getElementById('file-bind-badge');
     const tsEl = document.getElementById('sync-timestamp');
 
-    // 1. Auto-save to browser/notebook storage via shim API
+    // 1. Auto-save to browser storage (notebookAppApi if available, otherwise localStorage)
     try {
       if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
         await window.notebookAppApi.setAppState(snapshot);
-        if (browserBadge) {
-          browserBadge.textContent = `瀏覽器空間：已自動儲存`;
-          browserBadge.className = 'status-badge';
-        }
+      } else {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+      }
+      if (browserBadge) {
+        browserBadge.textContent = `瀏覽器空間：已自動儲存`;
+        browserBadge.className = 'status-badge';
       }
     } catch (err) {
       if (browserBadge) {
@@ -3850,29 +3853,36 @@ function renderAll() {
 // App Initialization & State Restoration
 async function initApp() {
   try {
+    let saved = null;
     if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
-      const saved = await window.notebookAppApi.getAppState();
-      if (saved && typeof saved === 'object') {
-        if (saved.statuses && typeof saved.statuses === 'object') {
-          appState.statuses = saved.statuses;
-        }
-        if (saved.selectedTopicId) {
-          appState.selectedTopicId = saved.selectedTopicId;
-        }
-        if (saved.activeMode === 'review' || saved.activeMode === 'topics') {
-          appState.activeMode = saved.activeMode;
-        }
-        if (saved.updatedAt) {
-          appState.updatedAt = saved.updatedAt;
-          const tsEl = document.getElementById('sync-timestamp');
-          if (tsEl) {
-            tsEl.textContent = `已接續上次學習狀態（存檔時間 ${formatTime(saved.updatedAt)}）`;
-          }
+      saved = await window.notebookAppApi.getAppState();
+    } else {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        saved = JSON.parse(raw);
+      }
+    }
+
+    if (saved && typeof saved === 'object') {
+      if (saved.statuses && typeof saved.statuses === 'object') {
+        appState.statuses = saved.statuses;
+      }
+      if (saved.selectedTopicId) {
+        appState.selectedTopicId = saved.selectedTopicId;
+      }
+      if (saved.activeMode === 'review' || saved.activeMode === 'topics') {
+        appState.activeMode = saved.activeMode;
+      }
+      if (saved.updatedAt) {
+        appState.updatedAt = saved.updatedAt;
+        const tsEl = document.getElementById('sync-timestamp');
+        if (tsEl) {
+          tsEl.textContent = `已接續上次學習狀態（存檔時間 ${formatTime(saved.updatedAt)}）`;
         }
       }
     }
   } catch (e) {
-    // Graceful fallback if getAppState is unavailable
+    // Graceful fallback if storage is unavailable
   }
 
   updateFileBindUI();
