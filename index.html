@@ -776,6 +776,46 @@ button, input, select, textarea { font-family: inherit; }
   font-size: var(--label-size);
 }
 
+
+/* Cloud Account Sync Bar / Panel */
+.cloud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  background: var(--primary-container);
+  border: 1px solid var(--outline);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-sm) var(--space-md);
+}
+.cloud-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.cloud-input {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: var(--hairline-control);
+  border-radius: var(--rounded);
+  font-size: var(--label-size);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  width: 150px;
+}
+.cloud-input:focus {
+  border-color: var(--primary);
+}
+.cloud-input-url {
+  width: 220px;
+}
+.status-badge.is-cloud {
+  background: var(--secondary);
+  color: var(--on-primary);
+}
+
 /* Responsive */
 @media (max-width: 900px) {
   .kpi-grid {
@@ -858,6 +898,26 @@ button, input, select, textarea { font-family: inherit; }
           建立新進度檔
         </button>
         <button type="button" id="btn-unbind-file" class="btn btn-subtle" onclick="unbindProgressFile()" style="display: none;">解除綁定</button>
+      </div>
+    </div>
+
+    
+    <div class="cloud-bar" aria-live="polite">
+      <div class="sync-status-group">
+        <span id="cloud-status-badge" class="status-badge">雲端同步：未登入</span>
+        <span id="cloud-user-meta" class="sync-meta">登入後可跨裝置將進度儲存於 Server 端</span>
+      </div>
+      <div id="cloud-auth-panel" class="cloud-form">
+        <input type="text" id="cloud-api-url" class="cloud-input cloud-input-url" placeholder="GAS / Server API 網址" title="請貼上 Google Apps Script 部署網址 (/exec) 或後端 API 網址">
+        <input type="text" id="cloud-username" class="cloud-input" placeholder="帳號 (Username)" autocomplete="username">
+        <input type="password" id="cloud-password" class="cloud-input" placeholder="密碼 (Password)" autocomplete="current-password">
+        <button type="button" id="btn-cloud-login" class="btn btn-primary" style="min-height:36px; padding:0 12px; font-size:var(--label-size);" onclick="cloudLoginOrLoad()">登入 / 載入</button>
+        <button type="button" id="btn-cloud-register" class="btn" style="min-height:36px; padding:0 12px; font-size:var(--label-size); background:#fff;" onclick="cloudRegister()">註冊帳號</button>
+      </div>
+      <div id="cloud-logged-in-panel" class="sync-actions" style="display: none;">
+        <button type="button" id="btn-cloud-save" class="btn btn-primary" style="min-height:36px; padding:0 12px; font-size:var(--label-size);" onclick="cloudSaveProgress()">立即同步至雲端</button>
+        <button type="button" id="btn-cloud-load" class="btn" style="min-height:36px; padding:0 12px; font-size:var(--label-size); background:#fff;" onclick="cloudPullProgress()">從雲端重新載入</button>
+        <button type="button" id="btn-cloud-logout" class="btn btn-subtle" onclick="cloudLogout()">登出</button>
       </div>
     </div>
 
@@ -3192,6 +3252,11 @@ function persistState() {
     if (tsEl) {
       tsEl.textContent = `最後自動存檔：${formatTime(snapshot.updatedAt)}`;
     }
+
+    // 3. Auto-sync to cloud Server if logged in
+    if (cloudState && cloudState.isLoggedIn) {
+      await cloudSaveProgress(true);
+    }
   });
 
   return saveQueue;
@@ -3850,6 +3915,242 @@ function renderAll() {
   renderCurrentView();
 }
 
+
+// ==========================================
+// Cloud Account Sync (Server-side via GAS / REST API)
+// ==========================================
+const CLOUD_API_URL_KEY = 'pet_b1_cloud_api_url';
+const CLOUD_SESSION_KEY = 'pet_b1_cloud_session';
+
+// Default API URL (can be changed directly in the UI input box)
+let cloudState = {
+  apiUrl: '',
+  username: '',
+  password: '',
+  isLoggedIn: false
+};
+
+function loadCloudConfigFromStorage() {
+  try {
+    const savedUrl = localStorage.getItem(CLOUD_API_URL_KEY);
+    if (savedUrl) cloudState.apiUrl = savedUrl;
+    const rawSession = localStorage.getItem(CLOUD_SESSION_KEY);
+    if (rawSession) {
+      const s = JSON.parse(rawSession);
+      if (s && s.username && s.password && s.apiUrl) {
+        cloudState.apiUrl = s.apiUrl;
+        cloudState.username = s.username;
+        cloudState.password = s.password;
+        cloudState.isLoggedIn = true;
+      }
+    }
+  } catch (e) {}
+  const urlInput = document.getElementById('cloud-api-url');
+  if (urlInput && cloudState.apiUrl) {
+    urlInput.value = cloudState.apiUrl;
+  }
+  updateCloudUI();
+}
+
+function updateCloudUI() {
+  const badge = document.getElementById('cloud-status-badge');
+  const meta = document.getElementById('cloud-user-meta');
+  const authPanel = document.getElementById('cloud-auth-panel');
+  const loggedPanel = document.getElementById('cloud-logged-in-panel');
+
+  if (cloudState.isLoggedIn) {
+    if (badge) {
+      badge.textContent = `雲端同步：已登入 (${cloudState.username})`;
+      badge.className = 'status-badge is-cloud';
+    }
+    if (meta) meta.textContent = `變更單字狀態時將自動同步至 Server`;
+    if (authPanel) authPanel.style.display = 'none';
+    if (loggedPanel) loggedPanel.style.display = 'flex';
+  } else {
+    if (badge) {
+      badge.textContent = `雲端同步：未登入`;
+      badge.className = 'status-badge';
+    }
+    if (meta) meta.textContent = `登入後可跨裝置將進度儲存於 Server 端`;
+    if (authPanel) authPanel.style.display = 'flex';
+    if (loggedPanel) loggedPanel.style.display = 'none';
+  }
+}
+
+async function callCloudApi(payload) {
+  const url = (cloudState.apiUrl || '').trim();
+  if (!url) {
+    throw new Error('請先輸入後端 API 網址（例如 Google Apps Script 的 /exec 網址）');
+  }
+  // Using text/plain avoids CORS preflight OPTIONS failure on Google Apps Script
+  const res = await fetch(url, {
+    method: 'POST',
+    redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  return res.json();
+}
+
+function readAuthInputs() {
+  const url = (document.getElementById('cloud-api-url').value || '').trim();
+  const username = (document.getElementById('cloud-username').value || '').trim();
+  const password = (document.getElementById('cloud-password').value || '').trim();
+  if (!url) {
+    showNotice('請先填入 Server API 網址（結尾通常為 /exec）。');
+    return null;
+  }
+  if (!username || !password) {
+    showNotice('請輸入帳號與密碼。');
+    return null;
+  }
+  cloudState.apiUrl = url;
+  try { localStorage.setItem(CLOUD_API_URL_KEY, url); } catch (e) {}
+  return { url, username, password };
+}
+
+async function cloudRegister() {
+  hideNotice();
+  const creds = readAuthInputs();
+  if (!creds) return;
+  const btn = document.getElementById('btn-cloud-register');
+  if (btn) btn.disabled = true;
+  try {
+    const json = await callCloudApi({
+      action: 'register',
+      username: creds.username,
+      password: creds.password,
+      data: appState
+    });
+    if (json.success) {
+      cloudState.username = creds.username;
+      cloudState.password = creds.password;
+      cloudState.isLoggedIn = true;
+      try {
+        localStorage.setItem(CLOUD_SESSION_KEY, JSON.stringify({
+          apiUrl: creds.url,
+          username: creds.username,
+          password: creds.password
+        }));
+      } catch (e) {}
+      updateCloudUI();
+      showNotice(`註冊成功！目前本機的學習進度已同步建立至帳號「${creds.username}」。`);
+    } else {
+      showNotice(`註冊失敗：${json.error || '未知錯誤'}`);
+    }
+  } catch (err) {
+    showNotice(`連線至 Server 失敗：${err.message}`);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function cloudLoginOrLoad() {
+  hideNotice();
+  const creds = readAuthInputs();
+  if (!creds) return;
+  const btn = document.getElementById('btn-cloud-login');
+  if (btn) btn.disabled = true;
+  try {
+    const json = await callCloudApi({
+      action: 'login',
+      username: creds.username,
+      password: creds.password
+    });
+    if (json.success) {
+      cloudState.username = creds.username;
+      cloudState.password = creds.password;
+      cloudState.isLoggedIn = true;
+      try {
+        localStorage.setItem(CLOUD_SESSION_KEY, JSON.stringify({
+          apiUrl: creds.url,
+          username: creds.username,
+          password: creds.password
+        }));
+      } catch (e) {}
+      if (json.data && typeof json.data === 'object') {
+        if (json.data.statuses && typeof json.data.statuses === 'object') {
+          appState.statuses = json.data.statuses;
+        }
+        if (json.data.selectedTopicId) appState.selectedTopicId = json.data.selectedTopicId;
+        if (json.data.activeMode) appState.activeMode = json.data.activeMode;
+        if (json.data.updatedAt) appState.updatedAt = json.data.updatedAt;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+        renderAll();
+      }
+      updateCloudUI();
+      showNotice(`登入成功！已從雲端載入帳號「${creds.username}」的學習進度。`);
+    } else {
+      showNotice(`登入失敗：${json.error || '帳號或密碼錯誤'}`);
+    }
+  } catch (err) {
+    showNotice(`連線至 Server 失敗：${err.message}`);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function cloudSaveProgress(silent) {
+  if (!cloudState.isLoggedIn) return;
+  const badge = document.getElementById('cloud-status-badge');
+  const meta = document.getElementById('cloud-user-meta');
+  if (!silent && meta) meta.textContent = `正在同步至雲端…`;
+  try {
+    const json = await callCloudApi({
+      action: 'save',
+      username: cloudState.username,
+      password: cloudState.password,
+      data: appState
+    });
+    if (json.success) {
+      if (badge) {
+        badge.textContent = `雲端同步：已登入 (${cloudState.username})`;
+        badge.className = 'status-badge is-cloud';
+      }
+      if (meta) meta.textContent = `雲端已同步：${formatTime(new Date().toISOString())}`;
+    } else {
+      if (badge) badge.className = 'status-badge is-error';
+      if (meta) meta.textContent = `雲端同步失敗：${json.error || '驗證錯誤'}`;
+    }
+  } catch (err) {
+    if (badge) badge.className = 'status-badge is-error';
+    if (meta) meta.textContent = `雲端同步失敗：網路錯誤`;
+  }
+}
+
+async function cloudPullProgress() {
+  if (!cloudState.isLoggedIn) return;
+  const meta = document.getElementById('cloud-user-meta');
+  if (meta) meta.textContent = `正在從雲端下載…`;
+  try {
+    const json = await callCloudApi({
+      action: 'login',
+      username: cloudState.username,
+      password: cloudState.password
+    });
+    if (json.success && json.data) {
+      if (json.data.statuses) appState.statuses = json.data.statuses;
+      if (json.data.selectedTopicId) appState.selectedTopicId = json.data.selectedTopicId;
+      if (json.data.activeMode) appState.activeMode = json.data.activeMode;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+      renderAll();
+      if (meta) meta.textContent = `已從雲端載入：${formatTime(new Date().toISOString())}`;
+    } else {
+      showNotice(`載入失敗：${json.error || '找不到資料'}`);
+    }
+  } catch (err) {
+    showNotice(`連線至 Server 失敗：${err.message}`);
+  }
+}
+
+function cloudLogout() {
+  cloudState.isLoggedIn = false;
+  cloudState.username = '';
+  cloudState.password = '';
+  try { localStorage.removeItem(CLOUD_SESSION_KEY); } catch (e) {}
+  updateCloudUI();
+}
+
 // App Initialization & State Restoration
 async function initApp() {
   try {
@@ -3886,6 +4187,7 @@ async function initApp() {
   }
 
   updateFileBindUI();
+  loadCloudConfigFromStorage();
   renderAll();
 
   if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
